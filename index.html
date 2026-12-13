@@ -1,1 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VYBORA — Global Short Video & Creator Platform</title>
+  <style>
+    :root {
+      --bg: #09090b;
+      --surface: #141418;
+      --surface-2: #1f1f26;
+      --border: #2c2c36;
+      --text: #fafafa;
+      --muted: #a1a1aa;
+      --primary: #ff2a5f;
+      --accent: #00f2ea;
+      --success: #10b981;
+      --warning: #f59e0b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #000; color: var(--text); display: flex; justify-content: center; align-items: center; min-height: 100vh; overflow: hidden; }
+
+    /* Mobile App Frame */
+    .app-shell {
+      width: 100%;
+      max-width: 430px;
+      height: 100vh;
+      max-height: 880px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Bar */
+    .top-bar {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 16px;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.85), transparent);
+    }
+
+    .brand {
+      font-weight: 900;
+      font-size: 1.25rem;
+      letter-spacing: 1px;
+      background: linear-gradient(90deg, var(--accent), var(--primary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .top-controls { display: flex; gap: 8px; align-items: center; }
+
+    select.lang-select, .pill-btn {
+      background: rgba(20, 20, 24, 0.85);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+    }
+
+    .pill-btn.primary { background: var(--primary); border-color: var(--primary); font-weight: 600; }
+
+    /* Feed Tabs */
+    .feed-tabs {
+      position: absolute;
+      top: 52px; left: 0; right: 0;
+      z-index: 19;
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .feed-tab { color: rgba(255,255,255,0.6); cursor: pointer; padding-bottom: 4px; }
+    .feed-tab.active { color: #fff; border-bottom: 2px solid var(--accent); }
+
+    /* Vertical Snap Feed */
+    .feed-container {
+      flex: 1;
+      overflow-y: scroll;
+      scroll-snap-type: y mandatory;
+      scrollbar-width: none;
+    }
+    .feed-container::-webkit-scrollbar { display: none; }
+
+    .video-card {
+      height: 100%;
+      width: 100%;
+      scroll-snap-align: start;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 20px 16px 82px;
+      background-size: cover;
+      background-position: center;
+    }
+
+    .video-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.15) 45%, rgba(0,0,0,0.4) 100%);
+      pointer-events: none;
+    }
+
+    .video-visual {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 4.5rem;
+      opacity: 0.25;
+      pointer-events: none;
+    }
+
+    /* Right Side Action Stack */
+    .action-stack {
+      position: absolute;
+      right: 12px;
+      bottom: 92px;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .action-btn {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.15);
+      color: #fff;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      transition: transform 0.15s;
+    }
+    .action-btn:active { transform: scale(0.9); }
+    .action-btn.liked { background: rgba(255, 42, 95, 0.25); border-color: var(--primary); color: var(--primary); }
+    .action-count { font-size: 0.72rem; margin-top: 3px; text-align: center; font-weight: 600; }
+
+    /* Bottom Post Info & Auto-Translate Caption */
+    .post-meta { position: relative; z-index: 10; max-width: 80%; }
+    .creator-handle { font-weight: 700; font-size: 0.98rem; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+    .badge-lang { font-size: 0.68rem; background: rgba(0, 242, 234, 0.18); color: var(--accent); padding: 2px 7px; border-radius: 10px; border: 1px solid rgba(0,242,234,0.35); }
+    .post-caption { font-size: 0.9rem; line-height: 1.38; color: #f4f4f5; margin-bottom: 8px; }
+    .sound-ticker { font-size: 0.78rem; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 64px;
+      background: rgba(9, 9, 11, 0.96);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 25;
+    }
+    .nav-item {
+      background: none; border: none; color: var(--muted);
+      font-size: 0.74rem; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer;
+    }
+    .nav-item.active { color: #fff; font-weight: 600; }
+    .create-btn {
+      background: linear-gradient(135deg, var(--accent), var(--primary));
+      color: #000;
+      font-weight: 900;
+      font-size: 1.3rem;
+      width: 44px;
+      height: 32px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <div class="top-bar">
+      <div class="brand">VYBORA</div>
+      <div class="top-controls">
+        <select id="langSelect" class="lang-select" aria-label="Language">
+          <option value="en">EN • English</option>
+          <option value="sw">SW • Kiswahili</option>
+          <option value="fr">FR • Français</option>
+          <option value="es">ES • Español</option>
+        </select>
+        <button id="authHeaderBtn" class="pill-btn primary" onclick="openModal('authModal')">Sign In</button>
+      </div>
+    </div>
+
+    <!-- Feed Mode Tabs -->
+    <div class="feed-tabs">
+      <div class="feed-tab" onclick="switchFeedTab(this, 'following')" data-i18n="tab_following">Following</div>
+      <div class="feed-tab active" onclick="switchFeedTab(this, 'foryou')" data-i18n="tab_foryou">For You</div>
+      <div class="feed-tab" onclick="switchFeedTab(this, 'translated')" data-i18n="tab_global">Global AI Dub</div>
+    </div>
+
+    <!-- Vertical Video Feed -->
+    <div id="feedContainer" class="feed-container"></div>
+
+    <!-- Bottom Navigation -->
+    <div class="bottom-nav">
+      <button class="nav-item active" onclick="closeAllModals()">
+        <span>🏠</span><span data-i18n="nav_home">Home</span>
+      </button>
+      <button class="nav-item" onclick="openModal('recordsModal')">
+        <span>🗂️</span><span data-i18n="nav_records">Post Records</span>
+      </button>
+      <button class="create-btn" onclick="openModal('createModal')" title="Create Post">+</button>
+      <button class="nav-item" onclick="openModal('commentsModal')">
+        <span>💬</span><span data-i18n="nav_inbox">Comments</span>
+      </button>
+      <button class="nav-item" onclick="openModal('authModal')">
+        <span>👤</span><span data-i18n="nav_account">Account</span>
+      </button>
+  </div>
+        <!-- MODAL BACKDROP & SHEET -->
+    <div id="modalOverlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.78); z-index:50; align-items:flex-end; justify-content:center;" onclick="backdropClose(event)">
+      <div style="width:100%; max-width:430px; max-height:86vh; overflow-y:auto; background:var(--surface); border-top-left-radius:20px; border-top-right-radius:20px; border:1px solid var(--border); padding:20px 16px 28px;" onclick="event.stopPropagation()">
+
+        <!-- 1. AUTH MODAL (LOGIN / REGISTER / PASSWORD RESET) -->
+        <div id="authModal" class="sheet-panel" style="display:none;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+            <h3 id="authTitle" style="font-size:1.1rem;">VYBORA Account</h3>
+            <button onclick="closeAllModals()" style="background:none; border:none; color:var(--muted); font-size:1.3rem; cursor:pointer;">✕</button>
+          </div>
+
+          <div id="loggedInBanner" style="display:none; background:rgba(16,185,129,0.12); border:1px solid var(--success); padding:12px; border-radius:12px; margin-bottom:14px; font-size:0.85rem;">
+            <div id="loggedInText"></div>
+            <button onclick="logoutUser()" style="margin-top:8px; background:var(--surface-2); color:#fff; border:1px solid var(--border); padding:5px 10px; border-radius:8px; cursor:pointer; font-size:0.78rem;">Log Out</button>
+          </div>
+
+          <div style="display:flex; gap:8px; margin-bottom:14px;">
+            <button id="tabLoginBtn" onclick="switchAuthMode('login')" style="flex:1; padding:8px; border-radius:10px; border:1px solid var(--border); background:var(--primary); color:#fff; font-weight:600; cursor:pointer; font-size:0.82rem;">Log In</button>
+            <button id="tabRegisterBtn" onclick="switchAuthMode('register')" style="flex:1; padding:8px; border-radius:10px; border:1px solid var(--border); background:var(--surface-2); color:var(--muted); font-weight:600; cursor:pointer; font-size:0.82rem;">Register</button>
+            <button id="tabResetBtn" onclick="switchAuthMode('reset')" style="flex:1; padding:8px; border-radius:10px; border:1px solid var(--border); background:var(--surface-2); color:var(--muted); font-weight:600; cursor:pointer; font-size:0.82rem;">Reset Pass</button>
+          </div>
+
+          <!-- Login Form -->
+          <form id="loginForm" onsubmit="handleLogin(event)" style="display:flex; flex-direction:column; gap:10px;">
+            <input id="loginIdentifier" type="text" required placeholder="Phone (+254... / +255...), Email, or @username" style="padding:11px; border-radius:10px; border:1px solid var(--border); background:var(--surface-2); color:#fff;" />
+            <input id="loginPassword" type="password" required placeholder="Password" style="padding:11px; border-radius:10px; border:1px solid var(--border); background:var(--surface-2); color:#fff;" />
+            <button type="submit" style="padding:12px; border-radius:10px; border:none; background:var(--primary); color:#fff; font-weight:700; cursor:pointer;">Log In to VYBORA</button>
+          </form>
+
+          <!-- Register + Multi-Channel OTP Form -->
+          <form id="registerForm" onsubmit="handleRegisterStart(event)" style="display:none; flex-direction:column; gap:10px;">
+            <input id="regUsername" type="text" required placeholder="Choose @username (e.g. vybora_star)" style="padding:11px; border-radius:10px; border:1px solid var(--border); background:var(--surface-2); color:#fff;" />
+            <input id="regPhone" type="tel" required placeholder="Mobile Number (e.g. +254712345678 or +255712345678)" style="padding:11px; border-radius:10px; border:1px solid var(--border); background:var(--surface-2); color:#fff;" />
+            <input id="regEmail" type="email" required placeholder="Email Address (for email OTP / backup)" style="padding:11px; border-radius:10px; border:1px solid var(--border); background:var(--surface-2); color:#fff;" />
+            <input id="regPassword" type="password" required minlength="6" placeholder="Create Password (min 6 chars)" style="padding:11px; border-radius:10px; border:1px solid var(--border); background:var(--surface-2); color:#fff;" />
+
+            <label style="font-size:0.78rem; color:var(--muted);">Verify mobile registration via:</label>
+            <select id="regOtpChannel" style="padding:11px; border-radius:10px; border:1px solid var(--border); background:var(--surface-2); color:#fff;">
+              <option value="sms">📱 SMS OTP</option>
+              <option value="whatsapp">💬 WhatsApp OTP</option>
+              <option value="email">✉️ Email OTP</option>
+            </select>
+
+            <button type="submit" style="padding:12px; border-radius:10px; border:none; background:var(--primary); color:#fff; font-weight:700; cursor:pointer;">Send Verification OTP</button>
+          </form>
+
+          <!-- OTP Verification Box (Shown after sending OTP) -->
+          <div id="otpVerifyBox" style="display:none; margin-top:12px; background:var(--surface-2); border:1px solid var(--accent); padding:12px; border-radius:12px;">
+            <div id="otpNotice" style="font-size:0.8rem; color:var(--accent); margin-bottom:8px;"></div>
+            <div id="otpDemoHint" style="font-size:0.75rem; color:var(--warning); margin-bottom:8px;"></div>
+            <div style="display:flex; gap:8px;">
+              <input id="otpInput" type="text" maxlength="6" placeholder="Enter 6-digit OTP" style="flex:1; padding:10px; border-radius:10px; border:1px solid var(--border); background:var(--bg); color:#fff; letter-spacing:3px; font-weight:700;" />
+              <button onclick="confirmRegistrationOtp()" style="padding:10px 14px; border-radius:10px; border:none; background:var(--success); color:#000; font-weight:700; cursor:pointer;">Verify</button>
+            </div>
+          </div>
+
+          <!-- Password Reset Form -->
+          <form id="resetForm" onsubmit="handlePasswordReset(event)" style="display:none; flex-direction:column; gap:10px;">
+            <input id="resetTarget" type="text" required placeholder="Registered Mobile Number or Email" style="padding:11px; border-radius:10px; border:1px solid var(--border); background:var(--surface-2); color:#fff;" />
+            <select id="resetChannel" style="padding:11px; border-radius:10px; border:1px solid var(--border); background:var(--surface-2); color:#fff;">
+              <option value="sms">Send Reset Code via SMS</option>
+              <option value="whatsapp">Send Reset Code via WhatsApp</option>
+              <option value="email">Send Reset Code via Email</option>
+            </select>
+            <button type="button" onclick="sendResetCode()" style="padding:10px; border-radius:10px; border:1px solid var(--accent); background:transparent; color:var(--accent); font-weight:600; cursor:pointer;">Send Reset OTP</button>
+            <div id="resetOtpHint" style="font-size:0.75rem; color:var(--warning);"></div>
+            <input id="resetOtpCode" type="text" maxlength="6" required placeholder="6-Digit Reset OTP" style="padding:11px; border-radius:10px; border:1px solid var(--border); background:var(--surface-2); color:#fff;" />
+            <input id="resetNewPassword" type="password" required minlength="6" placeholder="New Password (min 6 chars)" style="padding:11px; border-radius:10px; border:1px solid var(--border); background:var(--surface-2); color:#fff;" />
+            <button type="submit" style="padding:12px; border-radius:10px; border:none; background:var(--primary); color:#fff; font-weight:700; cursor:pointer;">Update Password</button>
+          </form>
+
+          <div id="authStatusMsg" style="margin-top:10px; font-size:0.8rem; color:var(--success);"></div>
+        </div>
+
+        <!-- 2. CREATE POST MODAL -->
+        <div id="createModal" class="sheet-panel" style="display:none;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+            <h3 style="font-size:1.1rem;">Create VYBORA Post</h3>
+            <button onclick="closeAllModals()" style="background:none; border:none; color:var(--muted); font-size:1.3rem; cursor:pointer;">✕</button>
+          </div>
+          <form onsubmit="handleCreatePost(event)" style="display:flex; flex-direction:column; gap:10px;">
+            <input id="postTitleInput" type="text" required placeholder="Video hook / title (e.g. Sunset in Maasai Mara)" style="padding:11px; border-radius:10px; border:1px solid var(--border); background:var(--surface-2); color:#fff;" />
+            <textarea id="postCaptionInput" rows="3" required placeholder="Write caption & #hashtags..." style="padding:11px; border-radius:10px; border:1px solid var(--border); background:var(--surface-2); color:#fff;"></textarea>
+            <input id="postSoundInput" type="text" placeholder="Sound / Original Audio (e.g. Afrobeats Mix - VYBORA)" style="padding:11px; border-radius:10px; border:1px solid var(--border); background:var(--surface-2); color:#fff;" />
+            <div style="display:flex; gap:8px;">
+              <select id="postLangInput" style="flex:1; padding:11px; border-radius:10px; border:1px solid var(--border); background:var(--surface-2); color:#fff;">
+                <option value="en">Lang: EN</option>
+                <option value="sw">Lang: SW</option>
+                <option value="fr">Lang: FR</option>
+                <option value="es">Lang: ES</option>
+              </select>
+              <select id="postVisInput" style="flex:1; padding:11px; border-radius:10px; border:1px solid var(--border); background:var(--surface-2); color:#fff;">
+                <option value="public">Public</option>
+                <option value="followers">Followers</option>
+                <option value="private">Private</option>
+              </select>
+            </div>
+            <button type="submit" style="padding:12px; border-radius:10px; border:none; background:var(--primary); color:#fff; font-weight:700; cursor:pointer;">Publish & Save Record</button>
+          </form>
+        </div>
+
+        <!-- 3. POST RECORDS & AUDIT LOG MODAL -->
+        <div id="recordsModal" class="sheet-panel" style="display:none;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <h3 style="font-size:1.1rem;">Post Records & Audit Log</h3>
+            <button onclick="closeAllModals()" style="background:none; border:none; color:var(--muted); font-size:1.3rem; cursor:pointer;">✕</button>
+          </div>
+          <p style="font-size:0.78rem; color:var(--muted); margin-bottom:12px;">Every post is recorded with status, visibility, timestamps, and edit/delete history.</p>
+          <div id="recordsList" style="display:flex; flex-direction:column; gap:10px;"></div>
+        </div>
+
+        <!-- 4. COMMENTS MODAL -->
+        <div id="commentsModal" class="sheet-panel" style="display:none;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <h3 style="font-size:1.1rem;">Community Comments</h3>
+            <button onclick="closeAllModals()" style="background:none; border:none; color:var(--muted); font-size:1.3rem; cursor:pointer;">✕</button>
+          </div>
+          <div id="commentsList" style="display:flex; flex-direction:column; gap:8px; margin-bottom:12px; max-height:240px; overflow-y:auto;"></div>
+          <form onsubmit="handleAddComment(event)" style="display:flex; gap:8px;">
+            <input id="commentInput" type="text" required placeholder="Add a comment..." style="flex:1; padding:10px; border-radius:10px; border:1px solid var(--border); background:var(--surface-2); color:#fff;" />
+            <button type="submit" style="padding:10px 14px; border-radius:10px; border:none; background:var(--primary); color:#fff; font-weight:700; cursor:pointer;">Post</button>
+          </form>
+        </div>
+
+      </div>
+    </div>
+  </div>
+    <script>
+    const I18N = {
+      en: {
+        tab_following: "Following", tab_foryou: "For You", tab_global: "Global AI Dub",
+        nav_home: "Home", nav_records: "Post Records", nav_inbox: "Comments", nav_account: "Account",
+        sign_in: "Sign In", signed_in_as: "Signed in as"
+      },
+      sw: {
+        tab_following: "Unaowafuata", tab_foryou: "Kwa Ajili Yako", tab_global: "Tafsiri ya AI",
+        nav_home: "Nyumbani", nav_records: "Rekodi", nav_inbox: "Maoni", nav_account: "Akaunti",
+        sign_in: "Ingia", signed_in_as: "Umeingia kama"
+      },
+      fr: {
+        tab_following: "Abonnements", tab_foryou: "Pour toi", tab_global: "Traduction IA",
+        nav_home: "Accueil", nav_records: "Archives", nav_inbox: "Commentaires", nav_account: "Compte",
+        sign_in: "Connexion", signed_in_as: "Connecté en tant que"
+      },
+      es: {
+        tab_following: "Siguiendo", tab_foryou: "Para ti", tab_global: "Doblaje IA",
+        nav_home: "Inicio", nav_records: "Registros", nav_inbox: "Comentarios", nav_account: "Cuenta",
+        sign_in: "Entrar", signed_in_as: "Sesión iniciada como"
+      }
+    };
+
+    const TRANSLATED_CAPTIONS = {
+      p1: {
+        en: "Morning street rhythm & energy across East Africa #vybora #creator #vibes",
+        sw: "Midundo na nguvu ya asubuhi Afrika Mashariki #vybora #muziki #vibes",
+        fr: "Rythme et énergie du matin en Afrique de l'Est #vybora #créateur #vibes",
+        es: "Ritmo y energía matinal en África Oriental #vybora #creador #vibes"
+      },
+      p2: {
+        en: "One short clip, instant multi-language captions for viewers worldwide #global #tech",
+        sw: "Klipu fupi moja, manukuu ya lugha nyingi papo hapo kwa watazamaji duniani #vybora",
+        fr: "Un clip court, sous-titres multilingues instantanés pour le monde entier #vybora",
+        es: "Un clip corto, subtítulos en varios idiomas al instante para el mundo #vybora"
+      }
+    };
+
+    const state = {
+      lang: localStorage.getItem("vybora_lang") || "en",
+      user: JSON.parse(localStorage.getItem("vybora_user") || "null"),
+      users: JSON.parse(localStorage.getItem("vybora_users") || "[]"),
+      pendingReg: null,
+      pendingResetOtp: null,
+      feedMode: "foryou",
+      posts: JSON.parse(localStorage.getItem("vybora_posts") || "null") || [
+        {
+          id: "p1", creator: "@vybora_pulse", title: "🔥 Street Pulse",
+          sound: "Original Sound - VYBORA Studio", lang: "en", visibility: "public",
+          status: "published", likes: 1240, liked: false, views: 18420,
+          createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
+          history: [{ action: "created", at: new Date().toISOString(), note: "Initial publish" }]
+        },
+        {
+          id: "p2", creator: "@global_creator", title: "🌍 Borderless Creators",
+          sound: "VYBORA Beat Drop - Mix", lang: "en", visibility: "public",
+          status: "published", likes: 980, liked: false, views: 12300,
+          createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
+          history: [{ action: "created", at: new Date().toISOString(), note: "Initial publish" }]
+        }
+      ],
+      comments: JSON.parse(localStorage.getItem("vybora_comments") || "null") || [
+        { user: "@amina_tz", text: "VYBORA feels super smooth and fast!" },
+        { user: "@david_ke", text: "Love being able to switch languages right away." }
+      ]
+    };
+
+    function saveState() {
+      localStorage.setItem("vybora_lang", state.lang);
+      localStorage.setItem("vybora_user", JSON.stringify(state.user));
+      localStorage.setItem("vybora_users", JSON.stringify(state.users));
+      localStorage.setItem("vybora_posts", JSON.stringify(state.posts));
+      localStorage.setItem("vybora_comments", JSON.stringify(state.comments));
+    }
+
+    function applyLanguage() {
+      const dict = I18N[state.lang] || I18N.en;
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key]) el.textContent = dict[key];
+      });
+      const authBtn = document.getElementById("authHeaderBtn");
+      authBtn.textContent = state.user ? `@${state.user.username}` : dict.sign_in;
+      const banner = document.getElementById("loggedInBanner");
+      if (state.user) {
+        banner.style.display = "block";
+        document.getElementById("loggedInText").textContent = `${dict.signed_in_as} @${state.user.username} (${state.user.phone || state.user.email})`;
+      } else {
+        banner.style.display = "none";
+      }
+      renderFeed();
+    }
+
+    document.getElementById("langSelect").value = state.lang;
+    document.getElementById("langSelect").addEventListener("change", (e) => {
+      state.lang = e.target.value;
+      saveState();
+      applyLanguage();
+    });
+
+    function getCaption(post) {
+      if (TRANSLATED_CAPTIONS[post.id] && TRANSLATED_CAPTIONS[post.id][state.lang]) {
+        return TRANSLATED_CAPTIONS[post.id][state.lang];
+      }
+      return post.caption || "New VYBORA short clip #vybora";
+    }
+
+    function renderFeed() {
+      const container = document.getElementById("feedContainer");
+      const activePosts = state.posts.filter(p => p.status === "published" && p.visibility !== "private");
+      const gradients = [
+        "linear-gradient(160deg, #1d1135 0%, #09090b 75%)",
+        "linear-gradient(160deg, #0f292e 0%, #09090b 75%)",
+        "linear-gradient(160deg, #331024 0%, #09090b 75%)"
+      ];
+
+      container.innerHTML = activePosts.map((post, idx) => `
+        <div class="video-card" style="background:${gradients[idx % gradients.length]};">
+          <div class="video-visual">${post.title.split(" ")[0] || "🎬"}</div>
+          <div class="action-stack">
+            <div>
+              <button class="action-btn ${post.liked ? "liked" : ""}" onclick="toggleLike('${post.id}')">❤️</button>
+              <div class="action-count">${post.likes}</div>
+            </div>
+            <div>
+              <button class="action-btn" onclick="openModal('commentsModal')">💬</button>
+              <div class="action-count">${state.comments.length}</div>
+            </div>
+            <div>
+              <button class="action-btn" onclick="sharePost('${post.id}')">↗️</button>
+              <div class="action-count">Share</div>
+            </div>
+          </div>
+          <div class="post-meta">
+            <div class="creator-handle">
+              <span>${post.creator}</span>
+              <span class="badge-lang">${state.lang.toUpperCase()}</span>
+            </div>
+            <div class="post-caption">${getCaption(post)}</div>
+            <div class="sound-ticker">🎵 ${post.sound || "Original Sound - VYBORA"}</div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function toggleLike(postId) {
+      const post = state.posts.find(p => p.id === postId);
+      if (!post) return;
+      post.liked = !post.liked;
+      post.likes += post.liked ? 1 : -1;
+      saveState();
+      renderFeed();
+    }
+
+    function sharePost(postId) {
+      alert(`VYBORA Post Link Copied: https://vybora.app/v/${postId}`);
+    }
+
+    function switchFeedTab(el, mode) {
+      document.querySelectorAll(".feed-tab").forEach(t => t.classList.remove("active"));
+      el.classList.add("active");
+      state.feedMode = mode;
+      renderFeed();
+    }
+
+    function openModal(id) {
+      document.getElementById("modalOverlay").style.display = "flex";
+      document.querySelectorAll(".sheet-panel").forEach(p => p.style.display = "none");
+      document.getElementById(id).style.display = "block";
+      if (id === "recordsModal") renderRecords();
+      if (id === "commentsModal") renderComments();
+      if (id === "authModal") applyLanguage();
+    }
+
+    function closeAllModals() {
+      document.getElementById("modalOverlay").style.display = "none";
+    }
+
+    function backdropClose(e) {
+      if (e.target.id === "modalOverlay") closeAllModals();
+    }
+
+    function switchAuthMode(mode) {
+      document.getElementById("loginForm").style.display = mode === "login" ? "flex" : "none";
+      document.getElementById("registerForm").style.display = mode === "register" ? "flex" : "none";
+      document.getElementById("resetForm").style.display = mode === "reset" ? "flex" : "none";
+      document.getElementById("authStatusMsg").textContent = "";
+    }
+
+    function generateOtp() {
+      return String(Math.floor(100000 + Math.random() * 900000));
+    }
+
+    function handleRegisterStart(e) {
+      e.preventDefault();
+      const username = document.getElementById("regUsername").value.trim().replace(/^@/, "");
+      const phone = document.getElementById("regPhone").value.trim();
+      const email = document.getElementById("regEmail").value.trim();
+      const password = document.getElementById("regPassword").value;
+      const channel = document.getElementById("regOtpChannel").value;
+      const code = generateOtp();
+
+      state.pendingReg = { username, phone, email, password, channel, code };
+      const target = channel === "email" ? email : phone;
+      document.getElementById("otpVerifyBox").style.display = "block";
+      document.getElementById("otpNotice").textContent = `OTP dispatched via ${channel.toUpperCase()} to ${target}`;
+      document.getElementById("otpDemoHint").textContent = `[Prototype OTP Code]: ${code}`;
+    }
+
+    function confirmRegistrationOtp() {
+      const entered = document.getElementById("otpInput").value.trim();
+      if (!state.pendingReg || entered !== state.pendingReg.code) {
+        document.getElementById("authStatusMsg").style.color = "#ef4444";
+        document.getElementById("authStatusMsg").textContent = "Invalid OTP code. Please check and try again.";
+        return;
+      }
+      const newUser = {
+        id: "u_" + Date.now(),
+        username: state.pendingReg.username,
+        phone: state.pendingReg.phone,
+        email: state.pendingReg.email,
+        password: state.pendingReg.password,
+        verifiedVia: state.pendingReg.channel
+      };
+      state.users.push(newUser);
+      state.user = newUser;
+      state.pendingReg = null;
+      document.getElementById("otpVerifyBox").style.display = "none";
+      saveState();
+      applyLanguage();
+      document.getElementById("authStatusMsg").style.color = "var(--success)";
+      document.getElementById("authStatusMsg").textContent = `Account @${newUser.username} verified & active!`;
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const idVal = document.getElementById("loginIdentifier").value.trim().replace(/^@/, "");
+      const passVal = document.getElementById("loginPassword").value;
+      const found = state.users.find(u =>
+        (u.username === idVal || u.phone === idVal || u.email === idVal) && u.password === passVal
+      );
+      if (!found) {
+        document.getElementById("authStatusMsg").style.color = "#ef4444";
+        document.getElementById("authStatusMsg").textContent = "No matching account found. Try registering or resetting password.";
+        return;
+      }
+      state.user = found;
+      saveState();
+      applyLanguage();
+      document.getElementById("authStatusMsg").style.color = "var(--success)";
+      document.getElementById("authStatusMsg").textContent = `Welcome back to VYBORA, @${found.username}!`;
+    }
+
+    function logoutUser() {
+      state.user = null;
+      saveState();
+      applyLanguage();
+    }
+
+    function sendResetCode() {
+      const target = document.getElementById("resetTarget").value.trim();
+      const channel = document.getElementById("resetChannel").value;
+      if (!target) {
+        document.getElementById("resetOtpHint").textContent = "Enter your registered phone or email first.";
+        return;
+      }
+      const code = generateOtp();
+      state.pendingResetOtp = { target, channel, code };
+      document.getElementById("resetOtpHint").textContent = `Reset OTP sent via ${channel.toUpperCase()} to ${target} [Code: ${code}]`;
+    }
+
+    function handlePasswordReset(e) {
+      e.preventDefault();
+      const target = document.getElementById("resetTarget").value.trim();
+      const code = document.getElementById("resetOtpCode").value.trim();
+      const newPass = document.getElementById("resetNewPassword").value;
+
+      if (!state.pendingResetOtp || state.pendingResetOtp.target !== target || state.pendingResetOtp.code !== code) {
+        document.getElementById("authStatusMsg").style.color = "#ef4444";
+        document.getElementById("authStatusMsg").textContent = "Invalid or expired reset OTP.";
+        return;
+      }
+      const user = state.users.find(u => u.phone === target || u.email === target);
+      if (user) {
+        user.password = newPass;
+      } else {
+        state.users.push({
+          id: "u_" + Date.now(),
+          username: "vybora_member",
+          phone: target.startsWith("+") ? target : "",
+          email: target.includes("@") ? target : "",
+          password: newPass
+        });
+      }
+      state.pendingResetOtp = null;
+      saveState();
+      document.getElementById("authStatusMsg").style.color = "var(--success)";
+      document.getElementById("authStatusMsg").textContent = "Password updated successfully! You can now log in.";
+    }
+
+    function handleCreatePost(e) {
+      e.preventDefault();
+      const title = document.getElementById("postTitleInput").value.trim();
+      const caption = document.getElementById("postCaptionInput").value.trim();
+      const sound = document.getElementById("postSoundInput").value.trim() || "Original Sound - VYBORA";
+      const lang = document.getElementById("postLangInput").value;
+      const visibility = document.getElementById("postVisInput").value;
+      const now = new Date().toISOString();
+
+      const post = {
+        id: "post_" + Date.now(),
+        creator: state.user ? `@${state.user.username}` : "@guest_creator",
+        title,
+        caption,
+        sound,
+        lang,
+        visibility,
+        status: "published",
+        likes: 0,
+        liked: false,
+        views: 1,
+        createdAt: now,
+        updatedAt: now,
+        history: [{ action: "created", at: now, note: `Published (${visibility}, ${lang})` }]
+      };
+
+      state.posts.unshift(post);
+      saveState();
+      renderFeed();
+      e.target.reset();
+      closeAllModals();
+      openModal("recordsModal");
+    }
+
+    function archivePostRecord(postId) {
+      const post = state.posts.find(p => p.id === postId);
+      if (!post) return;
+      post.status = post.status === "archived" ? "published" : "archived";
+      post.updatedAt = new Date().toISOString();
+      post.history.push({ action: post.status, at: post.updatedAt, note: `Status set to ${post.status}` });
+      saveState();
+      renderFeed();
+      renderRecords();
+    }
+
+    function renderRecords() {
+      const box = document.getElementById("recordsList");
+      box.innerHTML = state.posts.map(p => `
+        <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:12px; font-size:0.8rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <strong>${p.title}</strong>
+            <span style="padding:2px 8px; border-radius:8px; font-size:0.7rem; background:${p.status === "published" ? "rgba(16,185,129,0.2)" : "rgba(245,158,11,0.2)"}; color:${p.status === "published" ? "var(--success)" : "var(--warning)"};">${p.status.toUpperCase()}</span>
+          </div>
+          <div style="color:var(--muted); margin-bottom:6px;">Creator: ${p.creator} • Visibility: ${p.visibility} • Lang: ${p.lang.toUpperCase()}</div>
+          <div style="font-size:0.73rem; color:#d4d4d8; margin-bottom:8px;">
+            Audit Trail (${p.history.length} events): ${p.history.map(h => `${h.action} (${new Date(h.at).toLocaleTimeString()})`).join(" → ")}
+          </div>
+          <button onclick="archivePostRecord('${p.id}')" style="padding:5px 10px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:#fff; cursor:pointer; font-size:0.74rem;">
+            ${p.status === "published" ? "Archive Record" : "Restore to Feed"}
+          </button>
+        </div>
+      `).join("");
+    }
+
+    function renderComments() {
+      const list = document.getElementById("commentsList");
+      list.innerHTML = state.comments.map(c => `
+        <div style="background:var(--surface-2); padding:8px 10px; border-radius:10px; font-size:0.82rem;">
+          <strong style="color:var(--accent);">${c.user}:</strong> ${c.text}
+        </div>
+      `).join("");
+    }
+
+    function handleAddComment(e) {
+      e.preventDefault();
+      const input = document.getElementById("commentInput");
+      const text = input.value.trim();
+      if (!text) return;
+      state.comments.push({ user: state.user ? `@${state.user.username}` : "@vybora_fan", text });
+      saveState();
+      input.value = "";
+      renderComments();
+      renderFeed();
+    }
+
+    applyLanguage();
+  </script>
+</body>
+</html>
 
