@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>VYBORA — Live, Commerce, Messaging & Creator Hub</title>
+  <title>VYBORA — Home, Explore, Live Stages & Creator Hub</title>
   <style>
     :root {
       --bg: #09090b;
@@ -20,7 +20,7 @@
       --danger: #ef4444;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
     body { background: #000; color: var(--text); display: flex; justify-content: center; align-items: center; min-height: 100vh; overflow: hidden; }
 
     .app-shell {
@@ -32,7 +32,7 @@
     .top-bar {
       position: absolute; top: 0; left: 0; right: 0; z-index: 20;
       display: flex; justify-content: space-between; align-items: center;
-      padding: 12px 14px; background: linear-gradient(to bottom, rgba(0,0,0,0.9), transparent);
+      padding: 12px 14px; background: linear-gradient(to bottom, rgba(0,0,0,0.92), transparent);
     }
 
     .brand {
@@ -44,7 +44,7 @@
     .top-controls { display: flex; gap: 6px; align-items: center; }
 
     select.lang-select, .pill-btn {
-      background: rgba(20, 20, 24, 0.88); color: var(--text);
+      background: rgba(20, 20, 24, 0.9); color: var(--text);
       border: 1px solid var(--border); padding: 5px 9px; border-radius: 18px;
       font-size: 0.74rem; cursor: pointer; backdrop-filter: blur(8px);
     }
@@ -53,9 +53,9 @@
 
     .feed-tabs {
       position: absolute; top: 48px; left: 0; right: 0; z-index: 19;
-      display: flex; justify-content: center; gap: 16px; font-size: 0.84rem; font-weight: 600;
+      display: flex; justify-content: center; gap: 18px; font-size: 0.84rem; font-weight: 600;
     }
-    .feed-tab { color: rgba(255,255,255,0.6); cursor: pointer; padding-bottom: 3px; }
+    .feed-tab { color: rgba(255,255,255,0.65); cursor: pointer; padding-bottom: 3px; }
     .feed-tab.active { color: #fff; border-bottom: 2px solid var(--accent); }
 
     .feed-container {
@@ -67,6 +67,7 @@
       height: 100%; width: 100%; scroll-snap-align: start; position: relative;
       display: flex; flex-direction: column; justify-content: flex-end;
       padding: 20px 16px 82px; background-size: cover; background-position: center; overflow: hidden;
+      user-select: none;
     }
 
     .video-card::after {
@@ -81,6 +82,14 @@
       align-items: center; justify-content: center; gap: 12px;
       pointer-events: none; z-index: 4; padding: 20px; text-align: center;
     }
+
+    .tap-heart-burst {
+      position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%) scale(0.5);
+      font-size: 4.5rem; z-index: 15; pointer-events: none; opacity: 0;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+      text-shadow: 0 8px 28px rgba(255,42,95,0.75);
+    }
+    .tap-heart-burst.show { opacity: 1; transform: translate(-50%, -50%) scale(1.25); }
 
     .action-stack {
       position: absolute; right: 12px; bottom: 92px; z-index: 10;
@@ -112,7 +121,7 @@
       border-radius: 12px; padding: 11px; margin-bottom: 10px; font-size: 0.8rem;
     }
     .studio-preview {
-      position: relative; width: 100%; height: 185px;
+      position: relative; width: 100%; height: 180px;
       background: linear-gradient(135deg, #1e1b4b, #31102f); border: 1px solid var(--border);
       border-radius: 14px; overflow: hidden; display: flex; align-items: center; justify-content: center; margin-bottom: 10px;
     }
@@ -128,17 +137,18 @@
 
     .bottom-nav {
       position: absolute; bottom: 0; left: 0; right: 0; height: 64px;
-      background: rgba(9, 9, 11, 0.97); border-top: 1px solid var(--border);
-      display: flex; justify-content: space-around; align-items: center; z-index: 25; padding: 0 4px;
+      background: rgba(9, 9, 11, 0.98); border-top: 1px solid var(--border);
+      display: flex; justify-content: space-around; align-items: center; z-index: 30; padding: 0 6px;
     }
     .nav-item {
       background: none; border: none; color: var(--muted);
       font-size: 0.68rem; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer;
     }
-    .nav-item.active { color: #fff; font-weight: 600; }
+    .nav-item.active { color: #fff; font-weight: 700; }
     .create-btn {
       background: linear-gradient(135deg, var(--accent), var(--primary)); color: #000;
-      font-weight: 900; font-size: 1.25rem; width: 42px; height: 32px; border-radius: 10px; border: none; cursor: pointer;
+      font-weight: 900; font-size: 1.3rem; width: 44px; height: 34px; border-radius: 11px; border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
     }
   </style>
 </head>
@@ -159,91 +169,157 @@
     </div>
 
     <div class="feed-tabs">
-      <div class="feed-tab" onclick="switchFeedTab(this, 'following')" data-i18n="tab_following">Following</div>
-      <div class="feed-tab active" onclick="switchFeedTab(this, 'foryou')" data-i18n="tab_foryou">For You</div>
-      <div class="feed-tab" onclick="openModal('liveModal')">🔴 Live Stages</div>
+      <div class="feed-tab" onclick="switchFeedTab(this, 'following')">Following</div>
+      <div class="feed-tab active" onclick="switchFeedTab(this, 'foryou')">For You</div>
+      <div class="feed-tab" onclick="openModal('liveModal')">🔴 Live</div>
     </div>
 
     <div id="feedContainer" class="feed-container"></div>
 
     <div class="bottom-nav">
-      <button class="nav-item active" onclick="closeAllModals()"><span>🏠</span><span>Feed</span></button>
-      <button class="nav-item" onclick="openModal('liveModal')"><span>🎙️</span><span>Live</span></button>
-      <button class="nav-item" onclick="openModal('marketModal')"><span>🛍️</span><span>Shop & Fund</span></button>
-      <button class="create-btn" onclick="guardAction(() => openModal('studioModal'))">+</button>
-      <button class="nav-item" onclick="openModal('msgModal')"><span>✉️</span><span>Messages</span></button>
-      <button class="nav-item" onclick="openModal('rulesModal')"><span>🛡️</span><span>Rules</span></button>
+      <button id="navHomeBtn" class="nav-item active" onclick="goHomeFeed()"><span>🏠</span><span>Home</span></button>
+      <button id="navExploreBtn" class="nav-item" onclick="openModal('exploreModal')"><span>🧭</span><span>Explore</span></button>
+      <button id="navPlusBtn" class="create-btn" aria-label="Create" onclick="guardAction(() => openModal('createMenuModal'))">+</button>
+      <button id="navMsgBtn" class="nav-item" onclick="openModal('msgModal')"><span>✉️</span><span>Messages</span></button>
+      <button id="navRulesBtn" class="nav-item" onclick="openModal('rulesModal')"><span>🛡️</span><span>Rules</span></button>
     </div>
         <div id="modalOverlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.8); z-index:50; align-items:flex-end; justify-content:center;" onclick="backdropClose(event)">
       <div style="width:100%; max-width:430px; max-height:90vh; overflow-y:auto; background:var(--surface); border-top-left-radius:20px; border-top-right-radius:20px; border:1px solid var(--border); padding:18px 16px 28px;" onclick="event.stopPropagation()">
 
-        <div id="liveModal" class="sheet-panel" style="display:none;">
+        <!-- PLUS (+) CREATE MENU -->
+        <div id="createMenuModal" class="sheet-panel" style="display:none;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-            <h3 style="font-size:1.05rem;">🎙️ VYBORA Live & Creator Stages</h3>
+            <h3 style="font-size:1.05rem;">✨ Create & Grow on VYBORA</h3>
             <button onclick="closeAllModals()" style="background:none; border:none; color:var(--muted); font-size:1.3rem; cursor:pointer;">✕</button>
           </div>
-          <div class="card-box" style="border-color:rgba(255,42,95,0.45);">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-              <strong id="liveRoomTitle">🔴 East Africa Creators Stage</strong>
-              <span id="liveStageBadge" style="background:rgba(250,204,21,0.18); color:var(--gold); padding:2px 8px; border-radius:10px; font-size:0.72rem; font-weight:700;">Stage 1 • Rising</span>
-            </div>
-            <div style="font-size:0.74rem; color:var(--muted); margin-bottom:8px;">
-              Stage Coins Earned: <strong id="liveStageCoins" style="color:var(--gold);">120</strong> • Next Stage at <span id="liveNextGoal">300</span> coins
-            </div>
-            <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin-bottom:8px;" id="stageSlotsBox"></div>
-            <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button type="button" onclick="joinStageSlot()" style="flex:1; padding:7px; border-radius:8px; border:1px solid var(--accent); background:transparent; color:var(--accent); font-size:0.74rem; font-weight:700; cursor:pointer;">🎤 Step on Stage</button>
-              <button type="button" onclick="sendLiveGift(25, '🔥 Flame')" style="padding:7px 9px; border-radius:8px; border:none; background:var(--primary); color:#fff; font-size:0.74rem; font-weight:700; cursor:pointer;">🔥 25</button>
-              <button type="button" onclick="sendLiveGift(100, '👑 Crown')" style="padding:7px 9px; border-radius:8px; border:none; background:var(--gold); color:#000; font-size:0.74rem; font-weight:700; cursor:pointer;">👑 100</button>
-            </div>
+          <div style="font-size:0.75rem; color:var(--muted); margin-bottom:10px;">
+            Posting and going Live are always free. Optional boosts help you reach more viewers or followers whenever you choose.
           </div>
-          <div id="liveChatFeed" style="max-height:110px; overflow-y:auto; display:flex; flex-direction:column; gap:5px; margin-bottom:8px; font-size:0.76rem;"></div>
-          <form onsubmit="handleLiveChat(event)" style="display:flex; gap:6px; margin-bottom:12px;">
-            <input id="liveChatInput" type="text" required placeholder="Say something in the live stage..." style="flex:1; padding:8px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:#fff; font-size:0.78rem;" />
-            <button type="submit" style="padding:8px 12px; border-radius:8px; border:none; background:var(--accent); color:#000; font-weight:700; cursor:pointer; font-size:0.78rem;">Send</button>
-          </form>
-          <form onsubmit="createLiveRoom(event)" class="card-box">
-            <div style="font-weight:700; margin-bottom:6px;">Start Your Own Live Stage</div>
-            <div style="display:flex; gap:6px;">
-              <input id="newLiveTitle" type="text" required placeholder="Live room topic..." style="flex:1; padding:8px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:#fff; font-size:0.78rem;" />
-              <button type="submit" style="padding:8px 12px; border-radius:8px; border:none; background:var(--primary); color:#fff; font-weight:700; cursor:pointer; font-size:0.78rem;">Go Live</button>
-            </div>
-          </form>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+            <button type="button" onclick="openModal('studioModal')" class="card-box" style="margin-bottom:0; text-align:left; cursor:pointer; border-color:var(--accent);">
+              <div style="font-size:1.25rem; margin-bottom:4px;">🎬</div>
+              <strong>New Post</strong>
+              <div style="font-size:0.7rem; color:var(--muted);">Video, photo, filters & text</div>
+            </button>
+            <button type="button" onclick="openModal('liveModal')" class="card-box" style="margin-bottom:0; text-align:left; cursor:pointer; border-color:var(--primary);">
+              <div style="font-size:1.25rem; margin-bottom:4px;">🎙️</div>
+              <strong>Go Live</strong>
+              <div style="font-size:0.7rem; color:var(--muted);">Open free stage & invite guests</div>
+            </button>
+            <button type="button" onclick="openModal('liveModal')" class="card-box" style="margin-bottom:0; text-align:left; cursor:pointer; border-color:var(--gold);">
+              <div style="font-size:1.25rem; margin-bottom:4px;">📣</div>
+              <strong>Boost Viewers</strong>
+              <div style="font-size:0.7rem; color:var(--muted);">Optional live audience boost</div>
+            </button>
+            <button type="button" onclick="boostFollowers(50, 15)" class="card-box" style="margin-bottom:0; text-align:left; cursor:pointer; border-color:var(--success);">
+              <div style="font-size:1.25rem; margin-bottom:4px;">👥</div>
+              <strong>Get Followers</strong>
+              <div style="font-size:0.7rem; color:var(--gold);">+15 Est. • 50 Coins</div>
+            </button>
+          </div>
+          <button type="button" onclick="openModal('walletModal')" style="width:100%; padding:9px; border-radius:10px; border:1px solid var(--border); background:var(--surface-2); color:var(--gold); font-weight:700; font-size:0.78rem; cursor:pointer;">🪙 Top Up / Manage Coins</button>
         </div>
 
-        <div id="marketModal" class="sheet-panel" style="display:none;">
+        <!-- EXPLORE HUB (TRENDING, SHOP & CONTRIBUTIONS) -->
+        <div id="exploreModal" class="sheet-panel" style="display:none;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-            <h3 style="font-size:1.05rem;">🛍️ VYBORA Shop & Contributions</h3>
+            <h3 style="font-size:1.05rem;">🧭 Explore VYBORA</h3>
             <button onclick="closeAllModals()" style="background:none; border:none; color:var(--muted); font-size:1.3rem; cursor:pointer;">✕</button>
           </div>
+          <div class="card-box" style="display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <div style="font-weight:700; color:var(--accent);">Grow Your Audience (Optional)</div>
+              <div style="font-size:0.72rem; color:var(--muted);">Current Followers: <strong id="exploreFollowerCount">120</strong></div>
+            </div>
+            <button type="button" onclick="boostFollowers(50, 15)" style="padding:7px 11px; border-radius:8px; border:none; background:var(--gold); color:#000; font-weight:700; font-size:0.74rem; cursor:pointer;">+15 Fans (50 🪙)</button>
+          </div>
           <div style="display:flex; gap:8px; margin-bottom:10px;">
-            <button id="subShopBtn" type="button" onclick="switchMarketSub('shop')" style="flex:1; padding:7px; border-radius:8px; border:none; background:var(--primary); color:#fff; font-weight:700; font-size:0.78rem; cursor:pointer;">Marketplace</button>
+            <button id="subShopBtn" type="button" onclick="switchMarketSub('shop')" style="flex:1; padding:7px; border-radius:8px; border:none; background:var(--primary); color:#fff; font-weight:700; font-size:0.78rem; cursor:pointer;">Shop</button>
             <button id="subFundBtn" type="button" onclick="switchMarketSub('fund')" style="flex:1; padding:7px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:#fff; font-weight:700; font-size:0.78rem; cursor:pointer;">Contributions</button>
           </div>
           <div id="shopPanel">
             <div id="productsList" style="display:flex; flex-direction:column; gap:8px; margin-bottom:12px;"></div>
             <form onsubmit="addProductListing(event)" class="card-box">
-              <div style="font-weight:700; margin-bottom:6px;">Sell a Product on VYBORA</div>
-              <input id="prodName" type="text" required placeholder="Product name (e.g. Maasai Beaded Craft)" style="width:100%; padding:8px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:#fff; margin-bottom:6px; font-size:0.78rem;" />
+              <div style="font-weight:700; margin-bottom:6px;">List a Product</div>
+              <input id="prodName" type="text" required placeholder="Product name..." style="width:100%; padding:8px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:#fff; margin-bottom:6px; font-size:0.78rem;" />
               <div style="display:flex; gap:6px;">
-                <input id="prodPrice" type="number" min="1" required placeholder="Coins (e.g. 80)" style="flex:1; padding:8px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:#fff; font-size:0.78rem;" />
-                <button type="submit" style="padding:8px 12px; border-radius:8px; border:none; background:var(--success); color:#000; font-weight:700; cursor:pointer; font-size:0.78rem;">List Item</button>
+                <input id="prodPrice" type="number" min="1" required placeholder="Coins" style="flex:1; padding:8px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:#fff; font-size:0.78rem;" />
+                <button type="submit" style="padding:8px 12px; border-radius:8px; border:none; background:var(--success); color:#000; font-weight:700; cursor:pointer; font-size:0.78rem;">List</button>
               </div>
             </form>
           </div>
           <div id="fundPanel" style="display:none;">
             <div id="campaignsList" style="display:flex; flex-direction:column; gap:8px; margin-bottom:12px;"></div>
             <form onsubmit="createContributionCampaign(event)" class="card-box">
-              <div style="font-weight:700; margin-bottom:6px;">Start Online Contribution Drive</div>
-              <input id="campTitle" type="text" required placeholder="Campaign title (e.g. Youth Creator Camera Fund)" style="width:100%; padding:8px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:#fff; margin-bottom:6px; font-size:0.78rem;" />
+              <div style="font-weight:700; margin-bottom:6px;">Start Contribution Drive</div>
+              <input id="campTitle" type="text" required placeholder="Campaign title..." style="width:100%; padding:8px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:#fff; margin-bottom:6px; font-size:0.78rem;" />
               <div style="display:flex; gap:6px;">
-                <input id="campGoal" type="number" min="50" required placeholder="Goal coins (e.g. 500)" style="flex:1; padding:8px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:#fff; font-size:0.78rem;" />
+                <input id="campGoal" type="number" min="50" required placeholder="Goal coins" style="flex:1; padding:8px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:#fff; font-size:0.78rem;" />
                 <button type="submit" style="padding:8px 12px; border-radius:8px; border:none; background:var(--accent); color:#000; font-weight:700; cursor:pointer; font-size:0.78rem;">Launch</button>
               </div>
             </form>
           </div>
         </div>
-                <div id="studioModal" class="sheet-panel" style="display:none;">
+
+        <!-- LIVE STAGES (FREE JOIN + OPTIONAL VIEWER BOOST + COMMENT MODERATION + SHARE + INVITE) -->
+        <div id="liveModal" class="sheet-panel" style="display:none;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <h3 style="font-size:1.05rem;">🎙️ VYBORA Live Stage</h3>
+            <button onclick="closeAllModals()" style="background:none; border:none; color:var(--muted); font-size:1.3rem; cursor:pointer;">✕</button>
+          </div>
+
+          <div class="card-box" style="border-color:rgba(255,42,95,0.45);">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <strong id="liveRoomTitle">🔴 East Africa Creators Stage</strong>
+              <span style="background:rgba(16,185,129,0.18); color:var(--success); padding:2px 8px; border-radius:10px; font-size:0.7rem; font-weight:700;">👁️ <span id="liveViewerCount">84</span> Watching</span>
+            </div>
+            <div style="font-size:0.73rem; color:var(--muted); margin-bottom:8px;">
+              <span id="liveStageBadge" style="color:var(--gold); font-weight:700;">Stage 1 • Rising</span> • Coins: <strong id="liveStageCoins" style="color:var(--gold);">120</strong>
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin-bottom:8px;" id="stageSlotsBox"></div>
+
+            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px;">
+              <button type="button" onclick="joinStageSlot()" style="flex:1; padding:7px; border-radius:8px; border:1px solid var(--accent); background:transparent; color:var(--accent); font-size:0.73rem; font-weight:700; cursor:pointer;">🎤 Join Free</button>
+              <button type="button" onclick="inviteFriendToLive()" style="flex:1; padding:7px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:#fff; font-size:0.73rem; font-weight:700; cursor:pointer;">➕ Invite Friend</button>
+              <button type="button" onclick="shareLiveRoom()" style="flex:1; padding:7px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:#fff; font-size:0.73rem; font-weight:700; cursor:pointer;">📤 Share Live</button>
+            </div>
+
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" onclick="boostLiveViewers(40, 25)" style="flex:1; padding:7px; border-radius:8px; border:1px solid var(--gold); background:rgba(250,204,21,0.12); color:var(--gold); font-size:0.72rem; font-weight:700; cursor:pointer;">📣 +25 Viewers (40 🪙)</button>
+              <button type="button" onclick="sendLiveGift(25, '🔥 Flame')" style="padding:7px 9px; border-radius:8px; border:none; background:var(--primary); color:#fff; font-size:0.72rem; font-weight:700; cursor:pointer;">🔥 25</button>
+              <button type="button" onclick="sendLiveGift(100, '👑 Crown')" style="padding:7px 9px; border-radius:8px; border:none; background:var(--gold); color:#000; font-size:0.72rem; font-weight:700; cursor:pointer;">👑 100</button>
+            </div>
+          </div>
+
+          <!-- COMMENT SETTINGS FOR LIVE -->
+          <div class="card-box" style="padding:9px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <strong style="font-size:0.76rem;">💬 Live Comment Controls</strong>
+              <button id="muteAllCommentsBtn" type="button" onclick="toggleMuteAllLiveComments()" class="pill-btn" style="font-size:0.68rem;">Mute Entire Live</button>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <input id="modTargetUser" type="text" placeholder="@username to mute/block" style="flex:1; padding:6px 8px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:#fff; font-size:0.74rem;" />
+              <button type="button" onclick="muteLiveUser()" class="pill-btn" style="border-color:var(--warning); color:var(--warning); font-size:0.7rem;">Mute</button>
+              <button type="button" onclick="blockLiveUser()" class="pill-btn" style="border-color:var(--danger); color:var(--danger); font-size:0.7rem;">Block</button>
+            </div>
+            <div id="liveModStatus" style="font-size:0.7rem; color:var(--muted); margin-top:5px;">Comments open to everyone.</div>
+          </div>
+
+          <div id="liveChatFeed" style="max-height:105px; overflow-y:auto; display:flex; flex-direction:column; gap:5px; margin-bottom:8px; font-size:0.76rem;"></div>
+          <form onsubmit="handleLiveChat(event)" style="display:flex; gap:6px; margin-bottom:12px;">
+            <input id="liveChatInput" type="text" required placeholder="Say something in the live stage..." style="flex:1; padding:8px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:#fff; font-size:0.78rem;" />
+            <button type="submit" style="padding:8px 12px; border-radius:8px; border:none; background:var(--accent); color:#000; font-weight:700; cursor:pointer; font-size:0.78rem;">Send</button>
+          </form>
+
+          <form onsubmit="createLiveRoom(event)" class="card-box">
+            <div style="font-weight:700; margin-bottom:6px;">Start Your Own Live Stage (Free)</div>
+            <div style="display:flex; gap:6px;">
+              <input id="newLiveTitle" type="text" required placeholder="Live room topic..." style="flex:1; padding:8px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:#fff; font-size:0.78rem;" />
+              <button type="submit" style="padding:8px 12px; border-radius:8px; border:none; background:var(--primary); color:#fff; font-weight:700; cursor:pointer; font-size:0.78rem;">Go Live</button>
+            </div>
+          </form>
+            </div>
+                    <div id="studioModal" class="sheet-panel" style="display:none;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
             <h3 style="font-size:1.05rem;">🎬 VYBORA Studio</h3>
             <button onclick="closeAllModals()" style="background:none; border:none; color:var(--muted); font-size:1.3rem; cursor:pointer;">✕</button>
@@ -340,7 +416,7 @@
           <div class="card-box" style="text-align:center;">
             <div style="font-size:0.76rem; color:var(--muted);">Current Balance</div>
             <div style="font-size:1.7rem; font-weight:900; color:var(--gold); margin:4px 0;"><span id="walletCoinsBig">500</span> Coins</div>
-            <div style="font-size:0.74rem; color:var(--accent);">Following: <strong id="followingCountText">0</strong> creators</div>
+            <div style="font-size:0.74rem; color:var(--accent);">Following: <strong id="followingCountText">1</strong> • Your Followers: <strong id="walletFollowerCount">120</strong></div>
           </div>
           <div style="display:flex; gap:8px;">
             <button type="button" onclick="topUpCoins(250)" style="flex:1; padding:10px; border-radius:10px; border:none; background:var(--success); color:#000; font-weight:700; cursor:pointer;">+250 Coins (Demo)</button>
@@ -459,13 +535,13 @@
 
       </div>
     </div>
-  </div>
+              </div>
     <script>
     const I18N = {
-      en: { tab_following: "Following", tab_foryou: "For You", sign_in: "Sign In", signed_in_as: "Signed in as" },
-      sw: { tab_following: "Unaowafuata", tab_foryou: "Kwa Ajili Yako", sign_in: "Ingia", signed_in_as: "Umeingia kama" },
-      fr: { tab_following: "Abonnements", tab_foryou: "Pour toi", sign_in: "Connexion", signed_in_as: "Connecté en tant que" },
-      es: { tab_following: "Siguiendo", tab_foryou: "Para ti", sign_in: "Entrar", signed_in_as: "Sesión iniciada como" }
+      en: { sign_in: "Sign In", signed_in_as: "Signed in as" },
+      sw: { sign_in: "Ingia", signed_in_as: "Umeingia kama" },
+      fr: { sign_in: "Connexion", signed_in_as: "Connecté en tant que" },
+      es: { sign_in: "Entrar", signed_in_as: "Sesión iniciada como" }
     };
 
     const mediaCache = {};
@@ -507,6 +583,7 @@
     }
 
     const studioState = { mirrored: false, preset: "none", uploadedFile: null, mediaType: "canvas" };
+    let holdLikeTimer = null;
 
     const state = {
       lang: localStorage.getItem("vybora_lang") || "en",
@@ -516,13 +593,18 @@
       pendingResetOtp: null,
       feedMode: "foryou",
       coins: Number(localStorage.getItem("vybora_coins") || "500"),
+      followersCount: Number(localStorage.getItem("vybora_followersCount") || "120"),
       standing: localStorage.getItem("vybora_standing") || "active",
       following: JSON.parse(localStorage.getItem("vybora_following") || '["@vybora_pulse"]'),
       liveRoom: JSON.parse(localStorage.getItem("vybora_liveRoom") || "null") || {
         title: "🔴 East Africa Creators Stage",
+        viewers: 84,
         stageCoins: 120,
+        muteAllComments: false,
+        mutedUsers: [],
+        blockedUsers: [],
         slots: ["@vybora_pulse", "@amina_tz", "Open Slot"],
-        chat: [{ user: "@amina_tz", text: "Welcome to VYBORA Live Stage! Send coins to level up the stage." }]
+        chat: [{ user: "@amina_tz", text: "Welcome! Join free, invite friends, or boost viewers anytime." }]
       },
       products: JSON.parse(localStorage.getItem("vybora_products") || "null") || [
         { id: "pr1", title: "Maasai Beaded Bracelet", seller: "@narok_craft", price: 85, sold: 14 },
@@ -538,7 +620,7 @@
       posts: JSON.parse(localStorage.getItem("vybora_posts") || "null") || [
         {
           id: "p1", creator: "@vybora_pulse", title: "🔥 Street Pulse",
-          caption: "Live stages, marketplace & instant creators on VYBORA #vybora #live",
+          caption: "Tap or hold screen to send love • Live stages, explore & creators on VYBORA #vybora",
           sound: "VYBORA Afro Groove", lang: "en", visibility: "public", status: "published",
           likes: 1240, liked: false, mediaType: "canvas",
           canvasBg: "linear-gradient(160deg, #1d1135 0%, #09090b 75%)",
@@ -548,7 +630,7 @@
         }
       ],
       comments: JSON.parse(localStorage.getItem("vybora_comments") || "null") || [
-        { user: "@amina_tz", text: "Live stage + coins + shop in one app is awesome!" }
+        { user: "@amina_tz", text: "Tap or hold on the video to send extra likes!" }
       ]
     };
 
@@ -557,6 +639,7 @@
       localStorage.setItem("vybora_user", JSON.stringify(state.user));
       localStorage.setItem("vybora_users", JSON.stringify(state.users));
       localStorage.setItem("vybora_coins", String(state.coins));
+      localStorage.setItem("vybora_followersCount", String(state.followersCount));
       localStorage.setItem("vybora_standing", state.standing);
       localStorage.setItem("vybora_following", JSON.stringify(state.following));
       localStorage.setItem("vybora_liveRoom", JSON.stringify(state.liveRoom));
@@ -571,7 +654,7 @@
 
     function guardAction(fn) {
       if (state.standing === "restricted") {
-        alert("Account Restricted: Posting, going live, and messaging are paused due to a rule violation. Check the Rules tab.");
+        alert("Account Restricted: Posting, going live, and messaging are paused due to a rule violation. Check Rules.");
         openModal("rulesModal");
         return;
       }
@@ -582,11 +665,15 @@
       document.getElementById("coinBalanceTop").textContent = state.coins;
       document.getElementById("walletCoinsBig").textContent = state.coins;
       document.getElementById("followingCountText").textContent = state.following.length;
+      document.getElementById("walletFollowerCount").textContent = state.followersCount;
+      const expEl = document.getElementById("exploreFollowerCount");
+      if (expEl) expEl.textContent = state.followersCount;
+
       const badge = document.getElementById("accountStandingBadge");
       const notice = document.getElementById("restrictionNoticeText");
       if (state.standing === "active") {
         badge.textContent = "ACTIVE"; badge.style.background = "rgba(16,185,129,0.2)"; badge.style.color = "var(--success)";
-        notice.textContent = "All features unlocked: Posting, Live Stages, Messaging, Shopping & Contributions.";
+        notice.textContent = "All features unlocked: Home feed, Explore, Live Stages, Messages & Studio.";
       } else if (state.standing === "warning") {
         badge.textContent = "WARNING"; badge.style.background = "rgba(245,158,11,0.2)"; badge.style.color = "var(--warning)";
         notice.textContent = "Rule Warning issued. Repeated violations will restrict posting, live rooms, and messaging.";
@@ -599,6 +686,15 @@
     function setAccountStanding(mode) { state.standing = mode; saveState(); updateWalletAndStandingUI(); }
     function topUpCoins(amount) { state.coins += amount; saveState(); updateWalletAndStandingUI(); }
 
+    function boostFollowers(cost, gained) {
+      if (state.coins < cost) return alert(`You need ${cost} Coins. Top up in your Coin Wallet first!`);
+      state.coins -= cost;
+      state.followersCount += gained;
+      saveState();
+      updateWalletAndStandingUI();
+      alert(`Follower boost active! +${gained} estimated new followers added (${state.followersCount} total).`);
+    }
+
     function toggleFollow(creator) {
       const idx = state.following.indexOf(creator);
       if (idx >= 0) state.following.splice(idx, 1);
@@ -608,10 +704,6 @@
 
     function applyLanguage() {
       const dict = I18N[state.lang] || I18N.en;
-      document.querySelectorAll("[data-i18n]").forEach(el => {
-        const key = el.getAttribute("data-i18n");
-        if (dict[key]) el.textContent = dict[key];
-      });
       document.getElementById("authHeaderBtn").textContent = state.user ? `@${state.user.username}` : dict.sign_in;
       const banner = document.getElementById("loggedInBanner");
       if (state.user) {
@@ -623,6 +715,38 @@
 
     document.getElementById("langSelect").value = state.lang;
     document.getElementById("langSelect").addEventListener("change", (e) => { state.lang = e.target.value; saveState(); applyLanguage(); });
+
+    function triggerHeartBurst(postId) {
+      const burst = document.getElementById(`burst_${postId}`);
+      if (!burst) return;
+      burst.classList.add("show");
+      setTimeout(() => burst.classList.remove("show"), 360);
+    }
+
+    function startHoldLike(postId, e) {
+      if (e.target.closest("button, .follow-chip")) return;
+      clearInterval(holdLikeTimer);
+      addLikes(postId, 1);
+      holdLikeTimer = setInterval(() => addLikes(postId, 2), 180);
+    }
+
+    function stopHoldLike() {
+      clearInterval(holdLikeTimer);
+      holdLikeTimer = null;
+    }
+
+    function addLikes(postId, delta) {
+      const post = state.posts.find(p => p.id === postId);
+      if (!post) return;
+      post.liked = true;
+      post.likes += delta;
+      triggerHeartBurst(postId);
+      saveState();
+      const countEl = document.getElementById(`likeCount_${postId}`);
+      const btnEl = document.getElementById(`likeBtn_${postId}`);
+      if (countEl) countEl.textContent = post.likes;
+      if (btnEl) btnEl.classList.add("liked");
+    }
 
     async function renderFeed() {
       const container = document.getElementById("feedContainer");
@@ -640,14 +764,17 @@
         }
         const isFollowing = state.following.includes(post.creator);
         return `
-          <div class="video-card" style="background:${fallbackBg};">
+          <div class="video-card" style="background:${fallbackBg};"
+               onmousedown="startHoldLike('${post.id}', event)" onmouseup="stopHoldLike()" onmouseleave="stopHoldLike()"
+               ontouchstart="startHoldLike('${post.id}', event)" ontouchend="stopHoldLike()" ontouchcancel="stopHoldLike()">
             ${mediaHtml}
+            <div id="burst_${post.id}" class="tap-heart-burst">❤️</div>
             <div class="video-visual" style="${post.mediaType === "canvas" && post.cssFilter ? `filter:${post.cssFilter};` : ""}">
               ${post.mediaType === "canvas" ? `<div style="font-size:3.5rem; opacity:0.45;">${post.sticker || "🎬"}</div>` : `<div style="position:absolute; top:76px; right:16px; font-size:1.5rem;">${post.sticker || ""}</div>`}
               ${post.overlayText ? `<div style="background:rgba(0,0,0,0.7); padding:6px 14px; border-radius:12px; font-weight:800; font-size:0.95rem; border:1px solid rgba(255,255,255,0.22);">${post.overlayText}</div>` : ""}
             </div>
             <div class="action-stack">
-              <div><button class="action-btn ${post.liked ? "liked" : ""}" onclick="toggleLike('${post.id}')">❤️</button><div class="action-count">${post.likes}</div></div>
+              <div><button id="likeBtn_${post.id}" class="action-btn ${post.liked ? "liked" : ""}" onclick="addLikes('${post.id}', 1)">❤️</button><div id="likeCount_${post.id}" class="action-count">${post.likes}</div></div>
               <div><button class="action-btn" onclick="openModal('commentsModal')">💬</button><div class="action-count">${state.comments.length}</div></div>
               <div><button class="action-btn" onclick="sendPostTip(25, '${post.creator}')">🪙</button><div class="action-count">Gift</div></div>
             </div>
@@ -666,15 +793,15 @@
       state.coins -= amount; saveState(); updateWalletAndStandingUI(); alert(`Sent ${amount} VYBORA Coins to ${creator}!`);
     }
 
-    function toggleLike(postId) {
-      const post = state.posts.find(p => p.id === postId);
-      if (!post) return;
-      post.liked = !post.liked; post.likes += post.liked ? 1 : -1; saveState(); renderFeed();
-    }
-
     function switchFeedTab(el, mode) {
       document.querySelectorAll(".feed-tab").forEach(t => t.classList.remove("active"));
       el.classList.add("active"); state.feedMode = mode; renderFeed();
+    }
+
+    function goHomeFeed() {
+      closeAllModals();
+      document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+      document.getElementById("navHomeBtn").classList.add("active");
     }
           function getStageInfo(coins) {
       if (coins >= 800) return { label: "Stage 3 • Superstar", next: "MAX" };
@@ -682,10 +809,29 @@
       return { label: "Stage 1 • Rising", next: 300 };
     }
 
+    function updateLiveModStatusUI() {
+      const lr = state.liveRoom;
+      const btn = document.getElementById("muteAllCommentsBtn");
+      const status = document.getElementById("liveModStatus");
+      if (btn) {
+        btn.textContent = lr.muteAllComments ? "Unmute Live Chat" : "Mute Entire Live";
+        btn.style.borderColor = lr.muteAllComments ? "var(--danger)" : "var(--border)";
+        btn.style.color = lr.muteAllComments ? "var(--danger)" : "var(--text)";
+      }
+      if (status) {
+        const parts = [];
+        parts.push(lr.muteAllComments ? "Entire live chat is muted." : "Comments open to everyone.");
+        if (lr.mutedUsers.length) parts.push(`Muted: ${lr.mutedUsers.join(", ")}`);
+        if (lr.blockedUsers.length) parts.push(`Blocked: ${lr.blockedUsers.join(", ")}`);
+        status.textContent = parts.join(" • ");
+      }
+    }
+
     function renderLiveRoom() {
       const lr = state.liveRoom;
       const st = getStageInfo(lr.stageCoins);
       document.getElementById("liveRoomTitle").textContent = lr.title;
+      document.getElementById("liveViewerCount").textContent = lr.viewers || 84;
       document.getElementById("liveStageBadge").textContent = st.label;
       document.getElementById("liveStageCoins").textContent = lr.stageCoins;
       document.getElementById("liveNextGoal").textContent = st.next;
@@ -695,9 +841,13 @@
           <div style="font-weight:700; color:${slot === "Open Slot" ? "var(--muted)" : "#fff"}; margin-top:2px;">${slot}</div>
         </div>
       `).join("");
-      document.getElementById("liveChatFeed").innerHTML = lr.chat.map(m => `
-        <div style="background:var(--surface-2); padding:6px 8px; border-radius:8px;"><strong style="color:var(--accent);">${m.user}:</strong> ${m.text}</div>
-      `).join("");
+
+      const visibleChat = lr.chat.filter(m => !lr.blockedUsers.includes(m.user));
+      document.getElementById("liveChatFeed").innerHTML = visibleChat.length
+        ? visibleChat.map(m => `<div style="background:var(--surface-2); padding:6px 8px; border-radius:8px;"><strong style="color:var(--accent);">${m.user}:</strong> ${m.text}</div>`).join("")
+        : `<div style="color:var(--muted); font-size:0.72rem; padding:4px;">No visible live comments right now.</div>`;
+
+      updateLiveModStatusUI();
     }
 
     function joinStageSlot() {
@@ -706,7 +856,70 @@
         const openIdx = state.liveRoom.slots.findIndex(s => s === "Open Slot");
         if (openIdx >= 0 && !state.liveRoom.slots.includes(me)) state.liveRoom.slots[openIdx] = me;
         else state.liveRoom.slots[2] = me;
-        state.liveRoom.chat.push({ user: "VYBORA Stage", text: `${me} stepped onto the Live Stage!` });
+        state.liveRoom.chat.push({ user: "VYBORA Stage", text: `${me} joined the Live Stage for free!` });
+        saveState(); renderLiveRoom();
+      });
+    }
+
+    function inviteFriendToLive() {
+      guardAction(() => {
+        const friend = prompt("Enter @username or friend's name to invite to this Live Stage:", "@amina_tz");
+        if (!friend || !friend.trim()) return;
+        const clean = friend.trim().startsWith("@") ? friend.trim() : `@${friend.trim()}`;
+        const openIdx = state.liveRoom.slots.findIndex(s => s === "Open Slot");
+        if (openIdx >= 0 && !state.liveRoom.slots.includes(clean)) state.liveRoom.slots[openIdx] = clean;
+        state.liveRoom.chat.push({ user: "VYBORA Invite", text: `${currentHandle()} invited ${clean} to the Live Stage!` });
+        saveState(); renderLiveRoom();
+      });
+    }
+
+    function shareLiveRoom() {
+      const shareText = `Join ${state.liveRoom.title} on VYBORA! ${window.location.href}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareText).catch(() => {});
+      }
+      state.liveRoom.chat.push({ user: "VYBORA Share", text: `${currentHandle()} shared this Live Stage link!` });
+      saveState(); renderLiveRoom();
+      alert("Live Stage link copied & ready to share with friends!");
+    }
+
+    function boostLiveViewers(cost, extraViewers) {
+      if (state.coins < cost) return alert(`You need ${cost} Coins. Top up in your Coin Wallet first!`);
+      state.coins -= cost;
+      state.liveRoom.viewers = (state.liveRoom.viewers || 84) + extraViewers;
+      state.liveRoom.chat.push({ user: "VYBORA Boost", text: `Optional viewer boost active: +${extraViewers} viewers pushed to this Live!` });
+      saveState(); updateWalletAndStandingUI(); renderLiveRoom();
+    }
+
+    function toggleMuteAllLiveComments() {
+      guardAction(() => {
+        state.liveRoom.muteAllComments = !state.liveRoom.muteAllComments;
+        saveState(); renderLiveRoom();
+      });
+    }
+
+    function normalizeModHandle(raw) {
+      const t = (raw || "").trim();
+      if (!t) return "";
+      return t.startsWith("@") ? t : `@${t}`;
+    }
+
+    function muteLiveUser() {
+      guardAction(() => {
+        const target = normalizeModHandle(document.getElementById("modTargetUser").value);
+        if (!target) return alert("Enter a @username to mute.");
+        if (!state.liveRoom.mutedUsers.includes(target)) state.liveRoom.mutedUsers.push(target);
+        document.getElementById("modTargetUser").value = "";
+        saveState(); renderLiveRoom();
+      });
+    }
+
+    function blockLiveUser() {
+      guardAction(() => {
+        const target = normalizeModHandle(document.getElementById("modTargetUser").value);
+        if (!target) return alert("Enter a @username to block.");
+        if (!state.liveRoom.blockedUsers.includes(target)) state.liveRoom.blockedUsers.push(target);
+        document.getElementById("modTargetUser").value = "";
         saveState(); renderLiveRoom();
       });
     }
@@ -721,8 +934,13 @@
     function handleLiveChat(e) {
       e.preventDefault();
       guardAction(() => {
+        const lr = state.liveRoom;
+        const me = currentHandle();
+        if (lr.muteAllComments) return alert("Comments are muted for the entire live right now.");
+        if (lr.blockedUsers.includes(me)) return alert("You are blocked from commenting in this live.");
+        if (lr.mutedUsers.includes(me)) return alert("You are muted in this live chat.");
         const inp = document.getElementById("liveChatInput");
-        state.liveRoom.chat.push({ user: currentHandle(), text: inp.value.trim() });
+        lr.chat.push({ user: me, text: inp.value.trim() });
         inp.value = ""; saveState(); renderLiveRoom();
       });
     }
@@ -732,9 +950,10 @@
       guardAction(() => {
         const title = document.getElementById("newLiveTitle").value.trim();
         state.liveRoom = {
-          title: `🔴 ${title}`, stageCoins: 0,
+          title: `🔴 ${title}`, viewers: 1, stageCoins: 0,
+          muteAllComments: false, mutedUsers: [], blockedUsers: [],
           slots: [currentHandle(), "Open Slot", "Open Slot"],
-          chat: [{ user: "VYBORA Stage", text: `${currentHandle()} opened "${title}"!` }]
+          chat: [{ user: "VYBORA Stage", text: `${currentHandle()} started a free Live Stage: "${title}"!` }]
         };
         document.getElementById("newLiveTitle").value = ""; saveState(); renderLiveRoom();
       });
@@ -813,9 +1032,8 @@
         state.dms.push({ from: currentHandle(), to, text });
         document.getElementById("dmText").value = ""; saveState(); renderDms();
       });
-    }
-
-    function switchStudioTab(btn, panelId) {
+      }
+          function switchStudioTab(btn, panelId) {
       document.querySelectorAll(".studio-tab").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       document.querySelectorAll(".studio-tool-panel").forEach(p => p.style.display = "none");
@@ -844,7 +1062,7 @@
     }
 
     function toggleMirror() { studioState.mirrored = !studioState.mirrored; updateStudioPreview(); }
-    function generateAutoCaption() { document.getElementById("overlayTextInput").value = "Live, Create & Win on VYBORA ✨"; updateStudioPreview(); }
+    function generateAutoCaption() { document.getElementById("overlayTextInput").value = "Live, Create & Shine on VYBORA ✨"; updateStudioPreview(); }
 
     function getCurrentCssFilter() {
       const b = document.getElementById("brightSlider").value;
@@ -892,7 +1110,7 @@
         studioState.uploadedFile = null; studioState.mediaType = "canvas"; studioState.mirrored = false;
         document.getElementById("studioMediaFile").value = ""; document.getElementById("studioVideo").style.display = "none";
         document.getElementById("studioImg").style.display = "none"; document.getElementById("studioPlaceholder").style.display = "block";
-        saveState(); await renderFeed(); closeAllModals(); openModal("recordsModal");
+        saveState(); await renderFeed(); closeAllModals(); goHomeFeed();
       });
     }
 
@@ -900,13 +1118,17 @@
       document.getElementById("modalOverlay").style.display = "flex";
       document.querySelectorAll(".sheet-panel").forEach(p => p.style.display = "none");
       document.getElementById(id).style.display = "block";
-      if (id === "liveModal") renderLiveRoom(); if (id === "marketModal") renderMarketAndFund(); if (id === "msgModal") renderDms();
+      document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+      if (id === "exploreModal") document.getElementById("navExploreBtn").classList.add("active");
+      if (id === "msgModal") document.getElementById("navMsgBtn").classList.add("active");
+      if (id === "rulesModal") document.getElementById("navRulesBtn").classList.add("active");
+      if (id === "liveModal") renderLiveRoom(); if (id === "exploreModal") renderMarketAndFund(); if (id === "msgModal") renderDms();
       if (id === "walletModal" || id === "rulesModal" || id === "authModal") applyLanguage();
       if (id === "studioModal") updateStudioPreview(); if (id === "recordsModal") renderRecords(); if (id === "commentsModal") renderComments();
     }
 
     function closeAllModals() { document.getElementById("modalOverlay").style.display = "none"; }
-    function backdropClose(e) { if (e.target.id === "modalOverlay") closeAllModals(); }
+    function backdropClose(e) { if (e.target.id === "modalOverlay") { closeAllModals(); goHomeFeed(); } }
 
     function switchAuthMode(mode) {
       document.getElementById("loginForm").style.display = mode === "login" ? "flex" : "none";
@@ -990,8 +1212,5 @@
 
     applyLanguage();
   </script>
-  <button id="floatingCreatePostBtn" type="button" onclick="typeof openModal === 'function' ? openModal('studioModal') : alert('Studio modal hook needed')" style="position:fixed; right:16px; bottom:20px; z-index:9999; background:linear-gradient(135deg,#00f2ea,#ff2a5f); color:#000; font-weight:900; border:none; border-radius:999px; padding:12px 18px; font-size:0.9rem; box-shadow:0 8px 24px rgba(0,0,0,0.6); cursor:pointer;">
-  + Create Post
-  </button>
 </body>
 </html>
