@@ -3,175 +3,71 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>VYBORA — Next-Gen Video, Studio, Live & Account Hub</title>
+  <title>VYBORA — Video, Studio, Live & Account Hub</title>
   <style>
     :root {
-      --bg: #09090b;
-      --surface: #141418;
-      --surface-2: #1f1f26;
-      --border: #2c2c36;
-      --text: #fafafa;
-      --muted: #a1a1aa;
-      --primary: #ff2a5f;
-      --accent: #00f2ea;
-      --gold: #facc15;
-      --success: #10b981;
-      --warning: #f59e0b;
-      --danger: #ef4444;
+      --bg: #09090b; --surface: #141418; --surface-2: #1f1f26; --border: #2c2c36;
+      --text: #fafafa; --muted: #a1a1aa; --primary: #ff2a5f; --accent: #00f2ea;
+      --gold: #facc15; --success: #10b981; --warning: #f59e0b; --danger: #ef4444;
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
     body { background: #000; color: var(--text); display: flex; justify-content: center; align-items: center; min-height: 100vh; overflow: hidden; }
-
-    .app-shell {
-      width: 100%; max-width: 430px; height: 100vh; max-height: 890px;
-      background: var(--bg); border: 1px solid var(--border);
-      position: relative; overflow: hidden; display: flex; flex-direction: column;
-    }
-
-    .top-bar {
-      position: absolute; top: 0; left: 0; right: 0; z-index: 20;
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 12px 14px; background: linear-gradient(to bottom, rgba(0,0,0,0.92), transparent);
-    }
-
-    .brand {
-      font-weight: 900; font-size: 1.2rem; letter-spacing: 1px;
-      background: linear-gradient(90deg, var(--accent), var(--primary));
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    }
-
+    .app-shell { width: 100%; max-width: 430px; height: 100vh; max-height: 890px; background: var(--bg); border: 1px solid var(--border); position: relative; overflow: hidden; display: flex; flex-direction: column; }
+    .top-bar { position: absolute; top: 0; left: 0; right: 0; z-index: 20; display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; background: linear-gradient(to bottom, rgba(0,0,0,0.92), transparent); }
+    .brand { font-weight: 900; font-size: 1.2rem; letter-spacing: 1px; background: linear-gradient(90deg, var(--accent), var(--primary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
     .top-controls { display: flex; gap: 6px; align-items: center; }
-
-    select.lang-select, .pill-btn {
-      background: rgba(20, 20, 24, 0.9); color: var(--text);
-      border: 1px solid var(--border); padding: 5px 9px; border-radius: 18px;
-      font-size: 0.74rem; cursor: pointer; backdrop-filter: blur(8px);
-    }
+    select.lang-select, .pill-btn { background: rgba(20, 20, 24, 0.92); color: var(--text); border: 1px solid var(--border); padding: 5px 9px; border-radius: 18px; font-size: 0.74rem; cursor: pointer; }
     .pill-btn.primary { background: var(--primary); border-color: var(--primary); font-weight: 600; }
-    .menu-lines-btn {
-      background: rgba(20, 20, 24, 0.92); color: #fff; border: 1px solid var(--border);
-      width: 32px; height: 30px; border-radius: 9px; font-size: 0.95rem; font-weight: 800;
-      display: flex; align-items: center; justify-content: center; cursor: pointer;
-    }
-
-    .feed-tabs {
-      position: absolute; top: 48px; left: 0; right: 0; z-index: 19;
-      display: flex; justify-content: center; gap: 18px; font-size: 0.84rem; font-weight: 600;
-    }
-    .feed-tab { color: rgba(255,255,255,0.65); cursor: pointer; padding-bottom: 3px; }
-    .feed-tab.active { color: #fff; border-bottom: 2px solid var(--accent); }
-
-    .feed-container {
-      flex: 1; overflow-y: scroll; scroll-snap-type: y mandatory; scrollbar-width: none;
-    }
-    .feed-container::-webkit-scrollbar { display: none; }
-
-    .video-card {
-      height: 100%; width: 100%; scroll-snap-align: start; position: relative;
-      display: flex; flex-direction: column; justify-content: flex-end;
-      padding: 20px 16px 82px; background-size: cover; background-position: center; overflow: hidden;
-      user-select: none;
-    }
-
-    .video-card::after {
-      content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 3;
-      background: linear-gradient(to top, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.08) 45%, rgba(0,0,0,0.45) 100%);
-    }
-
-    .feed-media-layer { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
-
-    .video-visual {
-      position: absolute; inset: 0; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; gap: 12px;
-      pointer-events: none; z-index: 4; padding: 20px; text-align: center;
-    }
-
-    @keyframes vyboraPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.14); } }
-    @keyframes vyboraSpin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-    @keyframes vyboraShake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
-    .fx-pulse { animation: vyboraPulse 1.4s infinite ease-in-out; }
-    .fx-spin { animation: vyboraSpin 4s linear infinite; }
-    .fx-shake { animation: vyboraShake 0.45s infinite ease-in-out; }
-
-    .tap-heart-burst {
-      position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%) scale(0.5);
-      font-size: 4.5rem; z-index: 15; pointer-events: none; opacity: 0;
-      transition: transform 0.25s ease, opacity 0.25s ease;
-      text-shadow: 0 8px 28px rgba(255,42,95,0.75);
-    }
-    .tap-heart-burst.show { opacity: 1; transform: translate(-50%, -50%) scale(1.25); }
-        .action-stack {
-      position: absolute; right: 12px; bottom: 92px; z-index: 10;
-      display: flex; flex-direction: column; align-items: center; gap: 14px;
-    }
-
-    .action-btn {
-      background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.2);
-      color: #fff; width: 44px; height: 44px; border-radius: 50%;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      cursor: pointer; backdrop-filter: blur(6px);
-    }
-    .action-btn.liked { background: rgba(255, 42, 95, 0.3); border-color: var(--primary); color: var(--primary); }
-    .action-count { font-size: 0.7rem; margin-top: 2px; text-align: center; font-weight: 600; }
-
-    .post-meta { position: relative; z-index: 10; max-width: 80%; }
-    .creator-handle { font-weight: 700; font-size: 0.95rem; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .follow-chip {
-      font-size: 0.7rem; padding: 2px 9px; border-radius: 12px;
-      border: 1px solid var(--primary); background: var(--primary); color: #fff; cursor: pointer; font-weight: 700;
-    }
-    .follow-chip.following { background: transparent; border-color: var(--accent); color: var(--accent); }
-    .badge-lang { font-size: 0.66rem; background: rgba(0, 242, 234, 0.18); color: var(--accent); padding: 2px 7px; border-radius: 10px; }
-    .post-caption { font-size: 0.88rem; line-height: 1.38; color: #f4f4f5; margin-bottom: 6px; }
-    .sound-ticker { font-size: 0.76rem; color: var(--muted); cursor: pointer; }
-
-    .card-box {
-      background: var(--surface-2); border: 1px solid var(--border);
-      border-radius: 12px; padding: 11px; margin-bottom: 10px; font-size: 0.8rem;
-    }
-    .menu-row-btn {
-      width: 100%; display: flex; justify-content: space-between; align-items: center;
-      background: var(--surface-2); border: 1px solid var(--border); color: #fff;
-      padding: 10px 12px; border-radius: 10px; font-size: 0.8rem; font-weight: 600; cursor: pointer; margin-bottom: 7px;
-    }
-    .section-label {
-      font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.6px;
-      color: var(--muted); font-weight: 700; margin: 8px 0 6px;
-    }
-    .studio-preview {
-      position: relative; width: 100%; height: 175px;
-      background: linear-gradient(135deg, #1e1b4b, #31102f); border: 1px solid var(--border);
-      border-radius: 14px; overflow: hidden; display: flex; align-items: center; justify-content: center; margin-bottom: 10px;
-    }
-    .studio-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; scrollbar-width: none; }
-    .studio-tabs::-webkit-scrollbar { display: none; }
-    .studio-tab {
-      padding: 5px 10px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--border);
-      color: var(--muted); font-size: 0.74rem; font-weight: 600; white-space: nowrap; cursor: pointer;
-    }
-    .studio-tab.active { background: var(--accent); color: #000; border-color: var(--accent); }
-    .control-row { display: flex; flex-direction: column; gap: 3px; margin-bottom: 8px; font-size: 0.76rem; }
-    .control-row label { display: flex; justify-content: space-between; color: var(--muted); }
-
-    .bottom-nav {
-      position: absolute; bottom: 0; left: 0; right: 0; height: 64px;
-      background: rgba(9, 9, 11, 0.98); border-top: 1px solid var(--border);
-      display: flex; justify-content: space-around; align-items: center; z-index: 30; padding: 0 6px;
-    }
-    .nav-item {
-      background: none; border: none; color: var(--muted);
-      font-size: 0.68rem; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer;
-    }
-    .nav-item.active { color: #fff; font-weight: 700; }
-    .create-btn {
-      background: linear-gradient(135deg, var(--accent), var(--primary)); color: #000;
-      font-weight: 900; font-size: 1.3rem; width: 44px; height: 34px; border-radius: 11px; border: none; cursor: pointer;
-      display: flex; align-items: center; justify-content: center;
-    }
+    .menu-lines-btn { background: rgba(20, 20, 24, 0.92); color: #fff; border: 1px solid var(--border); width: 32px; height: 30px; border-radius: 9px; font-size: 0.95rem; font-weight: 800; display: flex; align-items: center; justify-content: center; cursor: pointer; }
   </style>
 </head>
-<body>
+<style>
+  .feed-tabs { position: absolute; top: 48px; left: 0; right: 0; z-index: 19; display: flex; justify-content: center; gap: 18px; font-size: 0.84rem; font-weight: 600; }
+  .feed-tab { color: rgba(255,255,255,0.65); cursor: pointer; padding-bottom: 3px; }
+  .feed-tab.active { color: #fff; border-bottom: 2px solid var(--accent); }
+  .feed-container { flex: 1; overflow-y: scroll; scroll-snap-type: y mandatory; scrollbar-width: none; }
+  .feed-container::-webkit-scrollbar { display: none; }
+  .video-card { height: 100%; width: 100%; scroll-snap-align: start; position: relative; display: flex; flex-direction: column; justify-content: flex-end; padding: 20px 16px 82px; background-size: cover; background-position: center; overflow: hidden; user-select: none; }
+  .video-card::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 3; background: linear-gradient(to top, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.08) 45%, rgba(0,0,0,0.45) 100%); }
+  .feed-media-layer { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
+  .video-visual { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; pointer-events: none; z-index: 4; padding: 20px; text-align: center; }
+  @keyframes vyboraPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.14); } }
+  @keyframes vyboraSpin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+  @keyframes vyboraShake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  .fx-pulse { animation: vyboraPulse 1.4s infinite ease-in-out; }
+  .fx-spin { animation: vyboraSpin 4s linear infinite; }
+  .fx-shake { animation: vyboraShake 0.45s infinite ease-in-out; }
+  .tap-heart-burst { position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%) scale(0.5); font-size: 4.5rem; z-index: 15; pointer-events: none; opacity: 0; transition: transform 0.25s ease, opacity 0.25s ease; text-shadow: 0 8px 28px rgba(255,42,95,0.75); }
+  .tap-heart-burst.show { opacity: 1; transform: translate(-50%, -50%) scale(1.25); }
+  .action-stack { position: absolute; right: 12px; bottom: 92px; z-index: 10; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .action-btn { background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.2); color: #fff; width: 44px; height: 44px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; }
+  .action-btn.liked { background: rgba(255, 42, 95, 0.3); border-color: var(--primary); color: var(--primary); }
+  .action-count { font-size: 0.7rem; margin-top: 2px; text-align: center; font-weight: 600; }
+               </style>
+               <style>
+  .post-meta { position: relative; z-index: 10; max-width: 80%; }
+  .creator-handle { font-weight: 700; font-size: 0.95rem; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .follow-chip { font-size: 0.7rem; padding: 2px 9px; border-radius: 12px; border: 1px solid var(--primary); background: var(--primary); color: #fff; cursor: pointer; font-weight: 700; }
+  .follow-chip.following { background: transparent; border-color: var(--accent); color: var(--accent); }
+  .badge-lang { font-size: 0.66rem; background: rgba(0, 242, 234, 0.18); color: var(--accent); padding: 2px 7px; border-radius: 10px; }
+  .post-caption { font-size: 0.88rem; line-height: 1.38; color: #f4f4f5; margin-bottom: 6px; }
+  .sound-ticker { font-size: 0.76rem; color: var(--muted); cursor: pointer; }
+  .card-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 11px; margin-bottom: 10px; font-size: 0.8rem; }
+  .menu-row-btn { width: 100%; display: flex; justify-content: space-between; align-items: center; background: var(--surface-2); border: 1px solid var(--border); color: #fff; padding: 10px 12px; border-radius: 10px; font-size: 0.8rem; font-weight: 600; cursor: pointer; margin-bottom: 7px; }
+  .section-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); font-weight: 700; margin: 8px 0 6px; }
+  .studio-preview { position: relative; width: 100%; height: 170px; background: linear-gradient(135deg, #1e1b4b, #31102f); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }
+  .studio-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; scrollbar-width: none; }
+  .studio-tabs::-webkit-scrollbar { display: none; }
+  .studio-tab { padding: 5px 10px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--border); color: var(--muted); font-size: 0.74rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
+  .studio-tab.active { background: var(--accent); color: #000; border-color: var(--accent); }
+  .control-row { display: flex; flex-direction: column; gap: 3px; margin-bottom: 8px; font-size: 0.76rem; }
+  .control-row label { display: flex; justify-content: space-between; color: var(--muted); }
+  .bottom-nav { position: absolute; bottom: 0; left: 0; right: 0; height: 64px; background: rgba(9, 9, 11, 0.98); border-top: 1px solid var(--border); display: flex; justify-content: space-around; align-items: center; z-index: 30; padding: 0 6px; }
+  .nav-item { background: none; border: none; color: var(--muted); font-size: 0.68rem; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; }
+  .nav-item.active { color: #fff; font-weight: 700; }
+  .create-btn { background: linear-gradient(135deg, var(--accent), var(--primary)); color: #000; font-weight: 900; font-size: 1.3rem; width: 44px; height: 34px; border-radius: 11px; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+               </style>
+               <body>
   <div class="app-shell">
     <div class="top-bar">
       <div class="brand">VYBORA</div>
@@ -202,7 +98,8 @@
       <button id="navMsgBtn" class="nav-item" onclick="openModal('msgModal')"><span>✉️</span><span>Messages</span></button>
       <button id="navRulesBtn" class="nav-item" onclick="openModal('rulesModal')"><span>🛡️</span><span>Rules</span></button>
     </div>
-        <div id="modalOverlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.8); z-index:50; align-items:flex-end; justify-content:center;" onclick="backdropClose(event)">
+
+    <div id="modalOverlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.8); z-index:50; align-items:flex-end; justify-content:center;" onclick="backdropClose(event)">
       <div style="width:100%; max-width:430px; max-height:90vh; overflow-y:auto; background:var(--surface); border-top-left-radius:20px; border-top-right-radius:20px; border:1px solid var(--border); padding:18px 16px 28px;" onclick="event.stopPropagation()">
 
         <div id="accountMenuModal" class="sheet-panel" style="display:none;">
@@ -276,8 +173,7 @@
             <div id="editProfileMsg" style="margin-top:7px; font-size:0.75rem;"></div>
           </form>
         </div>
-
-        <div id="switchAccountModal" class="sheet-panel" style="display:none;">
+                <div id="switchAccountModal" class="sheet-panel" style="display:none;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
             <h3 style="font-size:1.05rem;">🔁 Switch or Add Accounts</h3>
             <button onclick="openModal('accountMenuModal')" style="background:none; border:none; color:var(--muted); font-size:1.3rem; cursor:pointer;">✕</button>
@@ -291,7 +187,8 @@
             <button type="submit" style="width:100%; padding:8px; border-radius:8px; border:none; background:var(--accent); color:#000; font-weight:700; cursor:pointer; font-size:0.78rem;">Save & Switch Account</button>
           </form>
         </div>
-                <div id="devicesModal" class="sheet-panel" style="display:none;">
+
+        <div id="devicesModal" class="sheet-panel" style="display:none;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
             <h3 style="font-size:1.05rem;">📱 Manage Login Devices</h3>
             <button onclick="openModal('accountMenuModal')" style="background:none; border:none; color:var(--muted); font-size:1.3rem; cursor:pointer;">✕</button>
@@ -337,6 +234,37 @@
             <div id="deleteAccountMsg" style="margin-top:7px; font-size:0.75rem;"></div>
           </form>
         </div>
+                <div id="createMenuModal" class="sheet-panel" style="display:none;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <h3 style="font-size:1.05rem;">✨ Create on VYBORA</h3>
+            <button onclick="closeAllModals()" style="background:none; border:none; color:var(--muted); font-size:1.3rem; cursor:pointer;">✕</button>
+          </div>
+          <div style="font-size:0.75rem; color:var(--muted); margin-bottom:10px;">
+            Create posts with music, filters, and effects, or start a Live room. Audience and follower growth boosts are optional.
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+            <button type="button" onclick="openModal('studioModal')" class="card-box" style="margin-bottom:0; text-align:left; cursor:pointer; border-color:var(--accent);">
+              <div style="font-size:1.25rem; margin-bottom:4px;">🎬</div>
+              <strong>New Post</strong>
+              <div style="font-size:0.7rem; color:var(--muted);">Music, filters & effects</div>
+            </button>
+            <button type="button" onclick="openModal('liveModal')" class="card-box" style="margin-bottom:0; text-align:left; cursor:pointer; border-color:var(--primary);">
+              <div style="font-size:1.25rem; margin-bottom:4px;">🎙️</div>
+              <strong>Go Live</strong>
+              <div style="font-size:0.7rem; color:var(--muted);">Open free stage & chat</div>
+            </button>
+            <button type="button" onclick="openModal('liveModal')" class="card-box" style="margin-bottom:0; text-align:left; cursor:pointer; border-color:var(--gold);">
+              <div style="font-size:1.25rem; margin-bottom:4px;">📣</div>
+              <strong>Promote Live</strong>
+              <div style="font-size:0.7rem; color:var(--muted);">Optional viewer push</div>
+            </button>
+            <button type="button" onclick="boostFollowers(15)" class="card-box" style="margin-bottom:0; text-align:left; cursor:pointer; border-color:var(--success);">
+              <div style="font-size:1.25rem; margin-bottom:4px;">👥</div>
+              <strong>Grow Followers</strong>
+              <div style="font-size:0.7rem; color:var(--muted);">Optional +15 reach boost</div>
+            </button>
+          </div>
+        </div>
 
         <div id="exploreModal" class="sheet-panel" style="display:none;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
@@ -377,39 +305,7 @@
             </form>
           </div>
         </div>
-                <div id="createMenuModal" class="sheet-panel" style="display:none;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-            <h3 style="font-size:1.05rem;">✨ Create on VYBORA</h3>
-            <button onclick="closeAllModals()" style="background:none; border:none; color:var(--muted); font-size:1.3rem; cursor:pointer;">✕</button>
-          </div>
-          <div style="font-size:0.75rem; color:var(--muted); margin-bottom:10px;">
-            Create posts with music, filters, and effects, or start a Live room. Audience and follower growth boosts are optional.
-          </div>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
-            <button type="button" onclick="openModal('studioModal')" class="card-box" style="margin-bottom:0; text-align:left; cursor:pointer; border-color:var(--accent);">
-              <div style="font-size:1.25rem; margin-bottom:4px;">🎬</div>
-              <strong>New Post</strong>
-              <div style="font-size:0.7rem; color:var(--muted);">Music, filters & effects</div>
-            </button>
-            <button type="button" onclick="openModal('liveModal')" class="card-box" style="margin-bottom:0; text-align:left; cursor:pointer; border-color:var(--primary);">
-              <div style="font-size:1.25rem; margin-bottom:4px;">🎙️</div>
-              <strong>Go Live</strong>
-              <div style="font-size:0.7rem; color:var(--muted);">Open free stage & chat</div>
-            </button>
-            <button type="button" onclick="openModal('liveModal')" class="card-box" style="margin-bottom:0; text-align:left; cursor:pointer; border-color:var(--gold);">
-              <div style="font-size:1.25rem; margin-bottom:4px;">📣</div>
-              <strong>Promote Live</strong>
-              <div style="font-size:0.7rem; color:var(--muted);">Optional viewer push</div>
-            </button>
-            <button type="button" onclick="boostFollowers(15)" class="card-box" style="margin-bottom:0; text-align:left; cursor:pointer; border-color:var(--success);">
-              <div style="font-size:1.25rem; margin-bottom:4px;">👥</div>
-              <strong>Grow Followers</strong>
-              <div style="font-size:0.7rem; color:var(--muted);">Optional +15 reach boost</div>
-            </button>
-          </div>
-        </div>
-
-        <div id="liveModal" class="sheet-panel" style="display:none;">
+                <div id="liveModal" class="sheet-panel" style="display:none;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
             <h3 style="font-size:1.05rem;">🎙️ VYBORA Live</h3>
             <button onclick="closeAllModals()" style="background:none; border:none; color:var(--muted); font-size:1.3rem; cursor:pointer;">✕</button>
@@ -458,9 +354,8 @@
               <button type="submit" style="padding:8px 12px; border-radius:8px; border:none; background:var(--primary); color:#fff; font-weight:700; cursor:pointer; font-size:0.78rem;">Go Live</button>
             </div>
           </form>
-        </div>
-
-        <div id="studioModal" class="sheet-panel" style="display:none;">
+                </div>
+                        <div id="studioModal" class="sheet-panel" style="display:none;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
             <h3 style="font-size:1.05rem;">🎬 VYBORA Studio</h3>
             <button onclick="closeAllModals()" style="background:none; border:none; color:var(--muted); font-size:1.3rem; cursor:pointer;">✕</button>
@@ -550,8 +445,8 @@
             <input id="studioSoundInput" type="text" placeholder="Custom music / sound name (optional)..." style="width:100%; padding:8px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:#fff; margin-bottom:8px; font-size:0.78rem;" />
             <button type="button" onclick="publishFromStudio()" style="width:100%; padding:11px; border-radius:10px; border:none; background:var(--primary); color:#fff; font-weight:700; cursor:pointer;">Save & Publish Post</button>
           </div>
-  </div>
-                      <div id="msgModal" class="sheet-panel" style="display:none;">
+                        </div>
+                                <div id="msgModal" class="sheet-panel" style="display:none;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
             <h3 style="font-size:1.05rem;">✉️ VYBORA Messages</h3>
             <button onclick="closeAllModals()" style="background:none; border:none; color:var(--muted); font-size:1.3rem; cursor:pointer;">✕</button>
@@ -944,16 +839,8 @@
       if (!newDisplay || !newHandle) return;
 
       const cur = state.user || {
-        id: "u_" + Date.now(),
-        username: "vybora_guest",
-        displayName: "VYBORA Guest",
-        bio: "",
-        phone: "",
-        email: "",
-        password: "",
-        avatar: "👤",
-        lastNameChange: 0,
-        lastUsernameChange: 0
+        id: "u_" + Date.now(), username: "vybora_guest", displayName: "VYBORA Guest",
+        bio: "", phone: "", email: "", password: "", avatar: "👤", lastNameChange: 0, lastUsernameChange: 0
       };
 
       const oldHandle = cur.username;
@@ -994,7 +881,9 @@
       msgEl.style.color = "var(--success)";
       msgEl.textContent = "Profile details saved!";
     }
-          function renderSwitchAccountList() {
+    </script>
+      <script>
+    function renderSwitchAccountList() {
       const list = document.getElementById("savedAccountsList");
       if (!list) return;
       if (!state.users.length) {
@@ -1018,14 +907,9 @@
     function switchToSavedAccount(username) {
       const target = state.users.find(u => u.username === username);
       if (!target) return;
-      if (target.deactivated) {
-        target.deactivated = false;
-      }
+      if (target.deactivated) target.deactivated = false;
       state.user = target;
-      saveState();
-      applyLanguage();
-      renderAccountMenu();
-      renderSwitchAccountList();
+      saveState(); applyLanguage(); renderAccountMenu(); renderSwitchAccountList();
     }
 
     function handleQuickAddAccount(e) {
@@ -1036,25 +920,16 @@
       if (!rawName) return;
       const existing = state.users.find(u => u.username === rawName);
       const acc = existing || {
-        id: "u_" + Date.now(),
-        displayName: displayName || rawName,
-        username: rawName,
-        phone: contact.includes("@") ? "" : contact,
-        email: contact.includes("@") ? contact : "",
-        password: "",
-        avatar: "⚡",
-        lastNameChange: 0,
-        lastUsernameChange: 0
+        id: "u_" + Date.now(), displayName: displayName || rawName, username: rawName,
+        phone: contact.includes("@") ? "" : contact, email: contact.includes("@") ? contact : "",
+        password: "", avatar: "⚡", lastNameChange: 0, lastUsernameChange: 0
       };
       if (!existing) state.users.push(acc);
       state.user = acc;
       document.getElementById("quickAccName").value = "";
       document.getElementById("quickAccUsername").value = "";
       document.getElementById("quickAccContact").value = "";
-      saveState();
-      applyLanguage();
-      renderAccountMenu();
-      renderSwitchAccountList();
+      saveState(); applyLanguage(); renderAccountMenu(); renderSwitchAccountList();
     }
 
     function renderDevices() {
@@ -1074,19 +949,14 @@
       `).join("");
     }
 
-    function removeDevice(devId) {
-      state.devices = state.devices.filter(d => d.id !== devId);
-      saveState();
-      renderDevices();
-    }
+    function removeDevice(devId) { state.devices = state.devices.filter(d => d.id !== devId); saveState(); renderDevices(); }
 
     function signOutOtherDevices() {
       state.devices = state.devices.filter(d => d.current);
       if (!state.devices.length) {
         state.devices.push({ id: "dev_cur", name: "Current Browser • Mobile/Web", location: "Active Session", lastActive: "Online now", current: true });
       }
-      saveState();
-      renderDevices();
+      saveState(); renderDevices();
     }
 
     function toggleDeleteVerifyUI() {
@@ -1111,21 +981,15 @@
       if (method === "password") {
         const enteredPass = document.getElementById("deleteConfirmPassword").value;
         if (!enteredPass) {
-          msgEl.style.color = "var(--danger)";
-          msgEl.textContent = "Enter your account password to verify.";
-          return;
+          msgEl.style.color = "var(--danger)"; msgEl.textContent = "Enter your account password to verify."; return;
         }
         if (curUser && curUser.password && curUser.password !== enteredPass) {
-          msgEl.style.color = "var(--danger)";
-          msgEl.textContent = "Incorrect password. Verification failed.";
-          return;
+          msgEl.style.color = "var(--danger)"; msgEl.textContent = "Incorrect password. Verification failed."; return;
         }
       } else {
         const enteredCode = document.getElementById("deleteConfirmCode").value.trim();
         if (!pendingDeleteCode || enteredCode !== pendingDeleteCode) {
-          msgEl.style.color = "var(--danger)";
-          msgEl.textContent = "Invalid or missing 6-digit verification code.";
-          return;
+          msgEl.style.color = "var(--danger)"; msgEl.textContent = "Invalid or missing 6-digit verification code."; return;
         }
       }
 
@@ -1141,11 +1005,8 @@
           if (idx >= 0) state.users[idx] = curUser;
         }
         state.user = null;
-        saveState();
-        applyLanguage();
-        renderAccountMenu();
-        msgEl.style.color = "var(--warning)";
-        msgEl.textContent = "Account temporarily deactivated. Sign back in anytime to reactivate.";
+        saveState(); applyLanguage(); renderAccountMenu();
+        msgEl.style.color = "var(--warning)"; msgEl.textContent = "Account temporarily deactivated. Sign back in anytime to reactivate.";
       } else {
         if (curUser) {
           const handle = `@${curUser.username}`;
@@ -1153,16 +1014,12 @@
           state.posts = state.posts.filter(p => p.creator !== handle);
           state.user = null;
         }
-        saveState();
-        applyLanguage();
-        renderAccountMenu();
-        msgEl.style.color = "var(--danger)";
-        msgEl.textContent = "Account permanently deleted from this workspace.";
+        saveState(); applyLanguage(); renderAccountMenu();
+        msgEl.style.color = "var(--danger)"; msgEl.textContent = "Account permanently deleted from this workspace.";
       }
     }
 
     function updateStandingUI() {
-      document.getElementById("followingCountText").textContent = state.following.length;
       const expEl = document.getElementById("exploreFollowerCount");
       if (expEl) expEl.textContent = state.followersCount;
 
@@ -1196,20 +1053,14 @@
 
     function submitSuspensionReview() {
       const reason = document.getElementById("appealReasonInput").value.trim();
-      if (!reason) {
-        alert("Please enter a brief explanation for your review request.");
-        return;
-      }
+      if (!reason) { alert("Please enter a brief explanation for your review request."); return; }
       state.appealStatus = `Review requested (${new Date().toLocaleDateString()}): "${reason}" — Status: Under Review`;
       document.getElementById("appealReasonInput").value = "";
-      saveState();
-      updateStandingUI();
+      saveState(); updateStandingUI();
     }
 
     function boostFollowers(gained) {
-      state.followersCount += gained;
-      saveState();
-      updateStandingUI();
+      state.followersCount += gained; saveState(); updateStandingUI();
       alert(`Follower promotion active! +${gained} new followers added (${state.followersCount} total).`);
     }
 
@@ -1217,7 +1068,7 @@
       const idx = state.following.indexOf(creator);
       if (idx >= 0) state.following.splice(idx, 1);
       else state.following.push(creator);
-      saveState(); updateStandingUI(); renderFeed();
+      saveState(); renderFeed();
     }
 
     function applyLanguage() {
@@ -1335,136 +1186,235 @@
 
     function joinStageSlot() { guardAction(() => { const me = currentHandle(), i = state.liveRoom.slots.findIndex(s => s === "Open Slot"); if (i >= 0 && !state.liveRoom.slots.includes(me)) state.liveRoom.slots[i] = me; else state.liveRoom.slots[2] = me; state.liveRoom.chat.push({ user: "VYBORA Stage", text: `${me} joined the Live Stage for free!` }); saveState(); renderLiveRoom(); }); }
     function inviteFriendToLive() { guardAction(() => { const f = prompt("Enter @username or friend's name to invite:", "@amina_tz"); if (!f || !f.trim()) return; const clean = f.trim().startsWith("@") ? f.trim() : `@${f.trim()}`, i = state.liveRoom.slots.findIndex(s => s === "Open Slot"); if (i >= 0 && !state.liveRoom.slots.includes(clean)) state.liveRoom.slots[i] = clean; state.liveRoom.chat.push({ user: "VYBORA Invite", text: `${currentHandle()} invited ${clean} to the Live Stage!` }); saveState(); renderLiveRoom(); }); }
-    function shareLiveRoom() { const txt = `Join ${state.liveRoom.title} on VYBORA! ${window.location.href}`; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).catch(() => {}); state.liveRoom.chat.push({ user: "VYBORA Share", text: `${currentHandle()} shared this Live Stage link!` }); saveState(); renderComments(); renderFeed(); }); }
-          function switchMarketSub(tab) { document.getElementById("shopPanel").style.display = tab === "shop" ? "block" : "none"; document.getElementById("fundPanel").style.display = tab === "fund" ? "block" : "none"; document.getElementById("subShopBtn").style.background = tab === "shop" ? "var(--primary)" : "var(--surface-2)"; document.getElementById("subFundBtn").style.background = tab === "fund" ? "var(--primary)" : "var(--surface-2)"; renderMarketAndFund(); }
-    function renderMarketAndFund() {
-      document.getElementById("productsList").innerHTML = state.products.map(pr => `<div class="card-box" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0;"><div><strong>${pr.title}</strong><div style="font-size:0.72rem; color:var(--muted);">Seller: ${pr.seller} • Sold: ${pr.sold}</div></div><button type="button" onclick="buyProduct('${pr.id}')" style="padding:7px 10px; border-radius:8px; border:none; background:var(--gold); color:#000; font-weight:700; font-size:0.74rem; cursor:pointer;">Order (${pr.price})</button></div>`).join("");
-      document.getElementById("campaignsList").innerHTML = state.campaigns.map(c => { const pct = Math.min(100, Math.round((c.raised / c.goal) * 100)); return `<div class="card-box" style="margin-bottom:0;"><div style="display:flex; justify-content:space-between; margin-bottom:4px;"><strong>${c.title}</strong><span style="color:var(--accent); font-weight:700;">${pct}%</span></div><div style="font-size:0.72rem; color:var(--muted); margin-bottom:6px;">Host: ${c.host} • Raised: ${c.raised} / ${c.goal}</div><div style="height:6px; background:var(--bg); border-radius:6px; overflow:hidden; margin-bottom:8px;"><div style="width:${pct}%; height:100%; background:var(--accent);"></div></div><button type="button" onclick="contributeToCampaign('${c.id}', 50)" style="padding:6px 10px; border-radius:8px; border:none; background:var(--success); color:#000; font-weight:700; font-size:0.74rem; cursor:pointer;">Support +50</button></div>`; }).join("");
+    function shareLiveRoom() { const txt = `Join ${state.liveRoom.title} on VYBORA! ${window.location.href}`; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).catch(() => {}); state.liveRoom.chat.push({ user: "VYBORA Share", text: `${currentHandle()} shared this Live Stage link!` }); saveState(); renderLiveRoom(); alert("Live Stage link copied & ready to share with friends!"); }
+    function promoteLiveForViewers(extraViewers) { state.liveRoom.promoted = true; state.liveRoom.viewers = (state.liveRoom.viewers || 84) + extraViewers; state.liveRoom.chat.push({ user: "VYBORA Promote", text: `Live promotion active: pushing this stream to +${extraViewers} more viewer!` }); saveState(); renderLiveRoom(); }
+    function sendLiveReaction(label) { state.liveRoom.chat.push({ user: currentHandle(), text: `sent ${label}` }); saveState(); renderLiveRoom(); }
+    function toggleMuteAllLiveComments() { guardAction(() => { state.liveRoom.muteAllComments = !state.liveRoom.muteAllComments; saveState(); renderLiveRoom(); }); }
+    function normalizeModHandle(raw) { const t = (raw || "").trim(); return !t ? "" : (t.startsWith("@") ? t : `@${t}`); }
+    function muteLiveUser() { guardAction(() => { const target = normalizeModHandle(document.getElementById("modTargetUser").value); if (!target) return alert("Enter a @username to mute."); if (!state.liveRoom.mutedUsers.includes(target)) state.liveRoom.mutedUsers.push(target); document.getElementById("modTargetUser").value = ""; saveState(); renderLiveRoom(); }); }
+    function blockLiveUser() { guardAction(() => { const target = normalizeModHandle(document.getElementById("modTargetUser").value); if (!target) return alert("Enter a @username to block."); if (!state.liveRoom.blockedUsers.includes(target)) state.liveRoom.blockedUsers.push(target); document.getElementById("modTargetUser").value = ""; saveState(); renderLiveRoom(); }); }
+    function handleLiveChat(e) { e.preventDefault(); guardAction(() => { const lr = state.liveRoom, me = currentHandle(); if (lr.muteAllComments) return alert("Comments are muted for the entire live right now."); if (lr.blockedUsers.includes(me)) return alert("You are blocked from commenting in this live."); if (lr.mutedUsers.includes(me)) return alert("You are muted in this live chat."); const inp = document.getElementById("liveChatInput"); lr.chat.push({ user: me, text: inp.value.trim() }); inp.value = ""; saveState(); renderLiveRoom(); }); }
+    function createLiveRoom(e) { e.preventDefault(); guardAction(() => { const title = document.getElementById("newLiveTitle").value.trim(); state.liveRoom = { title: `🔴 ${title}`, viewers: 1, promoted: false, muteAllComments: false, mutedUsers: [], blockedUsers: [], slots: [currentHandle(), "Open Slot", "Open Slot"], chat: [{ user: "VYBORA Stage", text: `${currentHandle()} started a free Live Stage: "${title}"!` }] }; document.getElementById("newLiveTitle").value = ""; saveState(); renderLiveRoom(); }); }
+  </script>
+    <script>
+    function switchMarketSub(tab) {
+      document.getElementById("shopPanel").style.display = tab === "shop" ? "block" : "none";
+      document.getElementById("fundPanel").style.display = tab === "fund" ? "block" : "none";
+      document.getElementById("subShopBtn").style.background = tab === "shop" ? "var(--primary)" : "var(--surface-2)";
+      document.getElementById("subFundBtn").style.background = tab === "fund" ? "var(--accent)" : "var(--surface-2)";
+      document.getElementById("subFundBtn").style.color = tab === "fund" ? "#000" : "#fff";
+      renderMarketplace();
     }
-    function addProductListing(e) { e.preventDefault(); guardAction(() => { state.products.unshift({ id: "pr_" + Date.now(), title: document.getElementById("prodName").value.trim(), seller: currentHandle(), price: Number(document.getElementById("prodPrice").value), sold: 0 }); document.getElementById("prodName").value = ""; document.getElementById("prodPrice").value = ""; saveState(); renderMarketAndFund(); }); }
-    function buyProduct(id) { const pr = state.products.find(x => x.id === id); if (!pr) return; pr.sold += 1; saveState(); renderMarketAndFund(); alert(`Order placed for "${pr.title}" from ${pr.seller}!`); }
-    function createContributionCampaign(e) { e.preventDefault(); guardAction(() => { state.campaigns.unshift({ id: "c_" + Date.now(), title: document.getElementById("campTitle").value.trim(), host: currentHandle(), raised: 0, goal: Number(document.getElementById("campGoal").value) }); document.getElementById("campTitle").value = ""; document.getElementById("campGoal").value = ""; saveState(); renderMarketAndFund(); }); }
-    function contributeToCampaign(id, amount) { const c = state.campaigns.find(x => x.id === id); if (!c) return; c.raised += amount; saveState(); renderMarketAndFund(); }
 
-    function renderDms() { document.getElementById("dmList").innerHTML = state.dms.map(m => `<div class="card-box" style="margin-bottom:0;"><strong style="color:var(--accent);">${m.from} → ${m.to}:</strong> ${m.text}</div>`).join(""); }
-    function sendDirectMessage(e) { e.preventDefault(); guardAction(() => { const to = document.getElementById("dmRecipient").value.trim() || "@vybora_pulse", text = document.getElementById("dmText").value.trim(); state.dms.push({ from: currentHandle(), to, text }); document.getElementById("dmText").value = ""; saveState(); renderDms(); }); }
+    function renderMarketplace() {
+      document.getElementById("productsList").innerHTML = state.products.map(p => `
+        <div class="card-box" style="margin-bottom:0; display:flex; justify-content:space-between; align-items:center;">
+          <div><div style="font-weight:700;">${p.title}</div><div style="font-size:0.72rem; color:var(--muted);">${p.seller} • Sold: ${p.sold}</div></div>
+          <button onclick="buyProduct('${p.id}')" style="padding:7px 11px; border-radius:8px; border:none; background:var(--success); color:#000; font-weight:700; cursor:pointer; font-size:0.76rem;">Buy ${p.price}</button>
+        </div>
+      `).join("");
 
+      document.getElementById("campaignsList").innerHTML = state.campaigns.map(c => {
+        const pct = Math.min(100, Math.round((c.raised / c.goal) * 100));
+        return `
+          <div class="card-box" style="margin-bottom:0;">
+            <div style="display:flex; justify-content:space-between; font-weight:700; margin-bottom:4px;"><span>${c.title}</span><span style="color:var(--accent);">${pct}%</span></div>
+            <div style="font-size:0.72rem; color:var(--muted); margin-bottom:6px;">By ${c.host} • Raised: ${c.raised} / ${c.goal}</div>
+            <div style="height:6px; background:var(--bg); border-radius:6px; overflow:hidden; margin-bottom:8px;"><div style="width:${pct}%; height:100%; background:var(--accent);"></div></div>
+            <button onclick="contributeToCampaign('${c.id}', 25)" style="padding:6px 10px; border-radius:8px; border:none; background:var(--accent); color:#000; font-weight:700; cursor:pointer; font-size:0.74rem;">Contribute +25</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function buyProduct(id) { const p = state.products.find(x => x.id === id); if (!p) return; p.sold += 1; saveState(); renderMarketplace(); alert(`Order recorded for "${p.title}" (${p.price}).`); }
+    function addProductListing(e) { e.preventDefault(); guardAction(() => { const title = document.getElementById("prodName").value.trim(), price = Number(document.getElementById("prodPrice").value); if (!title || !price) return; state.products.unshift({ id: "pr_" + Date.now(), title, seller: currentHandle(), price, sold: 0 }); document.getElementById("prodName").value = ""; document.getElementById("prodPrice").value = ""; saveState(); renderMarketplace(); }); }
+    function contributeToCampaign(id, amount) { const c = state.campaigns.find(x => x.id === id); if (!c) return; c.raised += amount; saveState(); renderMarketplace(); alert(`Contributed +${amount} toward "${c.title}"!`); }
+    function createContributionCampaign(e) { e.preventDefault(); guardAction(() => { const title = document.getElementById("campTitle").value.trim(), goal = Number(document.getElementById("campGoal").value); if (!title || !goal) return; state.campaigns.unshift({ id: "c_" + Date.now(), title, host: currentHandle(), raised: 0, goal }); document.getElementById("campTitle").value = ""; document.getElementById("campGoal").value = ""; saveState(); renderMarketplace(); }); }
+
+    function renderDms() {
+      document.getElementById("dmList").innerHTML = state.dms.map(m => `
+        <div class="card-box" style="margin-bottom:0; padding:8px 10px;">
+          <div style="font-size:0.7rem; color:var(--accent); font-weight:700;">${m.from} → ${m.to}</div>
+          <div style="font-size:0.78rem; margin-top:2px;">${m.text}</div>
+        </div>
+      `).join("");
+    }
+
+    function sendDirectMessage(e) { e.preventDefault(); guardAction(() => { const to = document.getElementById("dmRecipient").value.trim() || "@vybora_pulse", inp = document.getElementById("dmText"); state.dms.push({ from: currentHandle(), to, text: inp.value.trim() }); inp.value = ""; saveState(); renderDms(); }); }
     function switchStudioTab(btn, panelId) { document.querySelectorAll(".studio-tab").forEach(b => b.classList.remove("active")); btn.classList.add("active"); document.querySelectorAll(".studio-tool-panel").forEach(p => p.style.display = "none"); document.getElementById(panelId).style.display = "block"; }
+    function toggleMirror() { studioState.mirrored = !studioState.mirrored; updateStudioPreview(); }
+    function applyPreset(name) { studioState.preset = name; updateStudioPreview(); }
+
+    function buildFilterCss() {
+      const b = document.getElementById("brightSlider").value;
+      const map = { none: "contrast(1.03)", vivid: "saturate(1.5) contrast(1.12)", noir: "grayscale(1) contrast(1.25)", sunset: "sepia(0.38) saturate(1.45)", neon: "hue-rotate(25deg) saturate(1.8) contrast(1.15)" };
+      return `${map[studioState.preset] || map.none} brightness(${b}%)`;
+    }
+
     function handleMediaUpload(e) {
-      const file = e.target.files[0]; if (!file) return; studioState.uploadedFile = file; const url = URL.createObjectURL(file);
-      const vid = document.getElementById("studioVideo"), img = document.getElementById("studioImg"), holder = document.getElementById("studioPlaceholder");
-      if (file.type.startsWith("video/")) { studioState.mediaType = "video"; img.style.display = "none"; vid.src = url; vid.style.display = "block"; vid.play(); holder.style.display = "none"; }
-      else if (file.type.startsWith("image/")) { studioState.mediaType = "image"; vid.style.display = "none"; img.src = url; img.style.display = "block"; holder.style.display = "none"; }
-      else { studioState.mediaType = "canvas"; vid.style.display = "none"; img.style.display = "none"; holder.style.display = "block"; document.getElementById("studioSoundInput").value = file.name; }
+      const file = e.target.files[0]; if (!file) return;
+      studioState.uploadedFile = file;
+      const vid = document.getElementById("studioVideo"), img = document.getElementById("studioImg"), ph = document.getElementById("studioPlaceholder"), url = URL.createObjectURL(file);
+      vid.style.display = "none"; img.style.display = "none"; vid.pause();
+      if (file.type.startsWith("video/")) { studioState.mediaType = "video"; vid.src = url; vid.style.display = "block"; vid.play().catch(() => {}); ph.style.display = "none"; }
+      else if (file.type.startsWith("image/")) { studioState.mediaType = "image"; img.src = url; img.style.display = "block"; ph.style.display = "none"; }
+      else { studioState.mediaType = "canvas"; ph.style.display = "block"; if (!document.getElementById("studioSoundInput").value) document.getElementById("studioSoundInput").value = file.name.replace(/\.[^.]+$/, ""); }
       updateStudioPreview();
     }
-    function applyPreset(name) { studioState.preset = name; const b = document.getElementById("brightSlider"); b.value = name === "vivid" ? 115 : name === "noir" ? 105 : name === "sunset" ? 110 : name === "neon" ? 120 : 100; updateStudioPreview(); }
-    function toggleMirror() { studioState.mirrored = !studioState.mirrored; updateStudioPreview(); }
-    function generateAutoCaption() { document.getElementById("overlayTextInput").value = "Sound On • Create & Shine on VYBORA ✨"; updateStudioPreview(); }
-    function getCurrentCssFilter() {
-      const b = document.getElementById("brightSlider").value;
-      const extra = studioState.preset === "noir" ? " grayscale(100%)" : studioState.preset === "vivid" ? " saturate(150%)" : studioState.preset === "sunset" ? " sepia(30%)" : studioState.preset === "neon" ? " contrast(125%) hue-rotate(25deg)" : "";
-      return `brightness(${b}%)${extra}`;
-    }
+
     function updateStudioPreview() {
-      const tEnd = document.getElementById("trimEnd").value, speed = document.getElementById("speedSelect").value;
-      document.getElementById("trimLabel").textContent = `0s – ${tEnd}s (${speed}x)`;
-      document.getElementById("brightVal").textContent = document.getElementById("brightSlider").value + "%";
-      const title = document.getElementById("studioPostTitle").value.trim(); if (title) document.getElementById("studioTitlePreview").textContent = title;
-      document.getElementById("studioEmoji").className = document.getElementById("effectSelect").value;
-      const stage = document.getElementById("studioStage"), vid = document.getElementById("studioVideo"), img = document.getElementById("studioImg"), cssFilter = getCurrentCssFilter(), tr = studioState.mirrored ? "scaleX(-1)" : "scaleX(1)";
-      if (studioState.mediaType === "canvas") { stage.style.background = document.getElementById("canvasThemeSelect").value; stage.style.filter = cssFilter; stage.style.transform = tr; }
-      else { stage.style.filter = "none"; stage.style.transform = "none"; vid.style.filter = cssFilter; vid.style.transform = tr; vid.playbackRate = parseFloat(speed); img.style.filter = cssFilter; img.style.transform = tr; }
-      document.getElementById("studioTextPreview").textContent = document.getElementById("overlayTextInput").value;
-      document.getElementById("studioStickerPreview").textContent = document.getElementById("stickerSelect").value;
+      const endSec = document.getElementById("trimEnd").value, speed = document.getElementById("speedSelect").value, bright = document.getElementById("brightSlider").value;
+      const overlay = document.getElementById("overlayTextInput").value.trim(), effect = document.getElementById("effectSelect").value, sticker = document.getElementById("stickerSelect").value;
+      const title = document.getElementById("studioPostTitle").value.trim(), themeBg = document.getElementById("canvasThemeSelect").value;
+      const trackVal = document.getElementById("musicTrackSelect").value || "VYBORA Afro Groove|afro", [trackName] = trackVal.split("|");
+      document.getElementById("trimLabel").textContent = `0s – ${endSec}s (${speed}x)`; document.getElementById("brightVal").textContent = `${bright}%`;
+      const cssFilter = buildFilterCss(), transformVal = studioState.mirrored ? "scaleX(-1)" : "none", stage = document.getElementById("studioStage");
+      stage.style.background = studioState.mediaType === "canvas" ? themeBg : "#000";
+      const vid = document.getElementById("studioVideo"), img = document.getElementById("studioImg");
+      vid.style.filter = cssFilter; vid.style.transform = transformVal; vid.playbackRate = Number(speed) || 1;
+      img.style.filter = cssFilter; img.style.transform = transformVal;
+      const emojiEl = document.getElementById("studioEmoji"); emojiEl.className = effect || ""; emojiEl.textContent = sticker;
+      document.getElementById("studioStickerPreview").textContent = sticker; document.getElementById("studioTitlePreview").textContent = title || "Create Post";
+      const txtEl = document.getElementById("studioTextPreview"); txtEl.textContent = overlay; txtEl.className = effect || "";
+      if (!document.getElementById("studioSoundInput").value) document.getElementById("studioSoundInput").placeholder = `Default: ${trackName}`;
+    }
+
+    function generateAutoCaption() {
+      const t = document.getElementById("studioPostTitle").value.trim() || "VYBORA Moment", sticker = document.getElementById("stickerSelect").value, [trackName] = (document.getElementById("musicTrackSelect").value || "VYBORA Afro Groove|afro").split("|");
+      document.getElementById("studioPostCaption").value = `${sticker} ${t} • Sound: ${trackName} #vybora #trending`;
     }
 
     async function publishFromStudio() {
-      guardAction(async () => {
-        const postId = "post_" + Date.now(), title = document.getElementById("studioPostTitle").value.trim() || "✨ New VYBORA Post", caption = document.getElementById("studioPostCaption").value.trim() || "Created with sound & effects on VYBORA #vybora";
-        const [presetSound, soundKey] = (document.getElementById("musicTrackSelect").value || "VYBORA Afro Groove|afro").split("|");
-        const sound = document.getElementById("studioSoundInput").value.trim() || presetSound, overlayText = document.getElementById("overlayTextInput").value.trim(), effectClass = document.getElementById("effectSelect").value, sticker = document.getElementById("stickerSelect").value, canvasBg = document.getElementById("canvasThemeSelect").value, cssFilter = getCurrentCssFilter(), now = new Date().toISOString();
-        if (studioState.uploadedFile) await saveMediaBlob(postId, studioState.uploadedFile);
-        state.posts.unshift({ id: postId, creator: currentHandle(), title, caption, sound, soundKey: soundKey || "afro", effectClass, lang: state.lang, visibility: "public", status: "published", likes: 0, liked: false, mediaType: studioState.uploadedFile ? studioState.mediaType : "canvas", mirrored: studioState.mirrored, canvasBg, overlayText, sticker, cssFilter, editRecipe: `0-${document.getElementById("trimEnd").value}s (${document.getElementById("speedSelect").value}x) • ${studioState.preset} • ${sound}`, createdAt: now, updatedAt: now, history: [{ action: "published", at: now, note: "Created in VYBORA Studio" }] });
-        studioState.uploadedFile = null; studioState.mediaType = "canvas"; studioState.mirrored = false;
-        document.getElementById("studioMediaFile").value = ""; document.getElementById("studioVideo").style.display = "none"; document.getElementById("studioImg").style.display = "none"; document.getElementById("studioPlaceholder").style.display = "block";
-        saveState(); await renderFeed(); closeAllModals(); goHomeFeed();
+      const title = document.getElementById("studioPostTitle").value.trim() || "Untitled VYBORA Post", caption = document.getElementById("studioPostCaption").value.trim() || title;
+      const customSound = document.getElementById("studioSoundInput").value.trim(), [trackName, trackKey] = (document.getElementById("musicTrackSelect").value || "VYBORA Afro Groove|afro").split("|");
+      const speed = document.getElementById("speedSelect").value, endSec = document.getElementById("trimEnd").value, overlayText = document.getElementById("overlayTextInput").value.trim();
+      const effectClass = document.getElementById("effectSelect").value, sticker = document.getElementById("stickerSelect").value, cssFilter = buildFilterCss(), canvasBg = document.getElementById("canvasThemeSelect").value;
+      const postId = "p_" + Date.now(), nowIso = new Date().toISOString();
+      if (studioState.uploadedFile && (studioState.mediaType === "video" || studioState.mediaType === "image")) await saveMediaBlob(postId, studioState.uploadedFile);
+      state.posts.unshift({
+        id: postId, creator: currentHandle(), title, caption, sound: customSound || trackName, soundKey: trackKey || "afro",
+        effectClass, sticker, overlayText, cssFilter, mirrored: studioState.mirrored, mediaType: studioState.mediaType, canvasBg,
+        editRecipe: `0-${endSec}s • ${speed}x • ${studioState.preset}`, lang: state.lang, visibility: "public", status: "published",
+        likes: 1, liked: false, createdAt: nowIso, updatedAt: nowIso, history: [{ action: "created", at: nowIso, note: "Published in VYBORA Studio" }]
       });
+      saveState(); studioState.uploadedFile = null; studioState.mediaType = "canvas"; document.getElementById("studioMediaFile").value = "";
+      document.getElementById("studioPostTitle").value = ""; document.getElementById("studioPostCaption").value = ""; document.getElementById("studioSoundInput").value = ""; document.getElementById("overlayTextInput").value = "";
+      document.getElementById("studioVideo").style.display = "none"; document.getElementById("studioImg").style.display = "none"; document.getElementById("studioPlaceholder").style.display = "block";
+      updateStudioPreview(); closeAllModals(); await renderFeed();
     }
 
     function openModal(id) {
       document.getElementById("modalOverlay").style.display = "flex";
       document.querySelectorAll(".sheet-panel").forEach(p => p.style.display = "none");
       document.getElementById(id).style.display = "block";
-      document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
-      if (id === "exploreModal") document.getElementById("navExploreBtn").classList.add("active");
-      if (id === "msgModal") document.getElementById("navMsgBtn").classList.add("active");
-      if (id === "rulesModal") document.getElementById("navRulesBtn").classList.add("active");
       if (id === "accountMenuModal") renderAccountMenu();
       if (id === "editProfileModal") openEditProfile();
       if (id === "switchAccountModal") renderSwitchAccountList();
       if (id === "devicesModal") renderDevices();
       if (id === "deleteAccountModal") toggleDeleteVerifyUI();
-      if (id === "liveModal") renderLiveRoom(); if (id === "exploreModal") renderMarketAndFund(); if (id === "msgModal") renderDms();
-      if (id === "rulesModal" || id === "authModal") applyLanguage();
-      if (id === "studioModal") updateStudioPreview(); if (id === "recordsModal") renderRecords(); if (id === "commentsModal") renderComments();
+      if (id === "commentsModal") renderComments();
+      if (id === "recordsModal") renderRecords();
+      if (id === "exploreModal") { renderMarketplace(); updateStandingUI(); }
+      if (id === "liveModal") renderLiveRoom();
+      if (id === "msgModal") renderDms();
+      if (id === "rulesModal") updateStandingUI();
+      if (id === "studioModal") updateStudioPreview();
     }
 
-    function closeAllModals() { document.getElementById("modalOverlay").style.display = "none"; }
-    function backdropClose(e) { if (e.target.id === "modalOverlay") { closeAllModals(); goHomeFeed(); } }
+    function closeAllModals() { document.getElementById("modalOverlay").style.display = "none"; document.getElementById("studioVideo").pause(); }
+    function backdropClose(e) { if (e.target.id === "modalOverlay") closeAllModals(); }
 
-    function switchAuthMode(mode) { document.getElementById("loginForm").style.display = mode === "login" ? "flex" : "none"; document.getElementById("registerForm").style.display = mode === "register" ? "flex" : "none"; document.getElementById("resetForm").style.display = mode === "reset" ? "flex" : "none"; document.getElementById("authStatusMsg").textContent = ""; }
-    function generateOtp() { return String(Math.floor(100000 + Math.random() * 900000)); }
-
-    function handleRegisterStart(e) {
-      e.preventDefault();
-      const displayName = document.getElementById("regDisplayName").value.trim();
-      const username = document.getElementById("regUsername").value.trim().replace(/^@/, "").toLowerCase();
-      const phone = document.getElementById("regPhone").value.trim(), email = document.getElementById("regEmail").value.trim(), password = document.getElementById("regPassword").value, channel = document.getElementById("regOtpChannel").value, code = generateOtp();
-      state.pendingReg = { displayName, username, phone, email, password, channel, code };
-      document.getElementById("otpVerifyBox").style.display = "block";
-      document.getElementById("otpNotice").textContent = `OTP dispatched via ${channel.toUpperCase()} to ${channel === "email" ? email : phone}`;
-      document.getElementById("otpDemoHint").textContent = `[Demo OTP Code]: ${code}`;
-    }
-
-    function confirmRegistrationOtp() {
-      const entered = document.getElementById("otpInput").value.trim();
-      if (!state.pendingReg || entered !== state.pendingReg.code) { document.getElementById("authStatusMsg").style.color = "#ef4444"; document.getElementById("authStatusMsg").textContent = "Invalid OTP code."; return; }
-      const existingIdx = state.users.findIndex(x => x.username === state.pendingReg.username);
-      const u = { id: "u_" + Date.now(), displayName: state.pendingReg.displayName || state.pendingReg.username, username: state.pendingReg.username, phone: state.pendingReg.phone, email: state.pendingReg.email, password: state.pendingReg.password, avatar: "🔥", lastNameChange: 0, lastUsernameChange: 0 };
-      if (existingIdx >= 0) state.users[existingIdx] = u; else state.users.push(u);
-      state.user = u; state.pendingReg = null; document.getElementById("otpVerifyBox").style.display = "none";
-      saveState(); applyLanguage(); renderAccountMenu();
-      document.getElementById("authStatusMsg").style.color = "var(--success)"; document.getElementById("authStatusMsg").textContent = `Verified & saved @${u.username}!`;
+    function switchAuthMode(mode) {
+      document.getElementById("loginForm").style.display = mode === "login" ? "flex" : "none";
+      document.getElementById("registerForm").style.display = mode === "register" ? "flex" : "none";
+      document.getElementById("resetForm").style.display = mode === "reset" ? "flex" : "none";
+      document.getElementById("otpVerifyBox").style.display = "none";
+      document.getElementById("authStatusMsg").textContent = "";
     }
 
     function handleLogin(e) {
       e.preventDefault();
-      const idVal = document.getElementById("loginIdentifier").value.trim().replace(/^@/, "").toLowerCase(), passVal = document.getElementById("loginPassword").value;
-      const found = state.users.find(u => (u.username === idVal || u.phone === idVal || u.email === idVal) && (!u.password || u.password === passVal));
-      if (!found) { document.getElementById("authStatusMsg").style.color = "#ef4444"; document.getElementById("authStatusMsg").textContent = "Account not found. Register or reset password."; return; }
+      const idVal = document.getElementById("loginIdentifier").value.trim().toLowerCase(), passVal = document.getElementById("loginPassword").value;
+      const found = state.users.find(u => u.username.toLowerCase() === idVal.replace(/^@/, "") || (u.phone && u.phone.toLowerCase() === idVal) || (u.email && u.email.toLowerCase() === idVal));
+      if (!found || found.password !== passVal) { document.getElementById("authStatusMsg").style.color = "var(--danger)"; document.getElementById("authStatusMsg").textContent = "Invalid credentials or account not registered."; return; }
       if (found.deactivated) found.deactivated = false;
       state.user = found; saveState(); applyLanguage(); renderAccountMenu();
-      document.getElementById("authStatusMsg").style.color = "var(--success)"; document.getElementById("authStatusMsg").textContent = `Welcome back, @${found.username}!`;
+      document.getElementById("authStatusMsg").style.color = "var(--success)"; document.getElementById("authStatusMsg").textContent = `Welcome back, ${found.displayName || found.username}!`;
+    }
+
+    function handleRegisterStart(e) {
+      e.preventDefault();
+      const displayName = document.getElementById("regDisplayName").value.trim(), username = document.getElementById("regUsername").value.trim().replace(/^@/, ""), phone = document.getElementById("regPhone").value.trim();
+      const email = document.getElementById("regEmail").value.trim(), password = document.getElementById("regPassword").value, channel = document.getElementById("regOtpChannel").value;
+      const otpCode = String(Math.floor(100000 + Math.random() * 900000));
+      state.pendingReg = { id: "u_" + Date.now(), displayName, username, phone, email, password, channel, otpCode, avatar: "✨", bio: "", lastNameChange: Date.now(), lastUsernameChange: Date.now() };
+      saveState();
+      document.getElementById("otpVerifyBox").style.display = "block";
+      document.getElementById("otpNotice").textContent = `6-digit OTP sent via ${channel.toUpperCase()} to ${channel === "email" ? email : phone}.`;
+      document.getElementById("otpDemoHint").textContent = `Verification OTP: ${otpCode}`;
+    }
+
+    function confirmRegistrationOtp() {
+      const entered = document.getElementById("otpInput").value.trim();
+      if (!state.pendingReg || entered !== state.pendingReg.otpCode) { document.getElementById("authStatusMsg").style.color = "var(--danger)"; document.getElementById("authStatusMsg").textContent = "Invalid 6-digit OTP."; return; }
+      const newUser = { ...state.pendingReg }; delete newUser.otpCode;
+      state.users.push(newUser); state.user = newUser; state.pendingReg = null;
+      document.getElementById("otpInput").value = ""; document.getElementById("otpVerifyBox").style.display = "none";
+      saveState(); applyLanguage(); renderAccountMenu();
+      document.getElementById("authStatusMsg").style.color = "var(--success)"; document.getElementById("authStatusMsg").textContent = `Account @${newUser.username} verified and signed in!`;
+    }
+
+    function sendResetCode() {
+      const target = document.getElementById("resetTarget").value.trim(), channel = document.getElementById("resetChannel").value;
+      if (!target) { document.getElementById("resetOtpHint").textContent = "Enter your registered phone or email first."; return; }
+      const code = String(Math.floor(100000 + Math.random() * 900000));
+      state.pendingResetOtp = { target: target.toLowerCase(), code }; saveState();
+      document.getElementById("resetOtpHint").textContent = `Reset OTP sent via ${channel.toUpperCase()} [Code: ${code}]`;
+    }
+
+    function handlePasswordReset(e) {
+      e.preventDefault();
+      const target = document.getElementById("resetTarget").value.trim().toLowerCase(), code = document.getElementById("resetOtpCode").value.trim(), newPass = document.getElementById("resetNewPassword").value;
+      if (!state.pendingResetOtp || state.pendingResetOtp.target !== target || state.pendingResetOtp.code !== code) { document.getElementById("authStatusMsg").style.color = "var(--danger)"; document.getElementById("authStatusMsg").textContent = "Invalid reset target or OTP code."; return; }
+      const idx = state.users.findIndex(u => (u.phone && u.phone.toLowerCase() === target) || (u.email && u.email.toLowerCase() === target));
+      if (idx === -1) { document.getElementById("authStatusMsg").style.color = "var(--danger)"; document.getElementById("authStatusMsg").textContent = "No registered account matches that phone or email."; return; }
+      state.users[idx].password = newPass;
+      if (state.user && state.user.username === state.users[idx].username) state.user.password = newPass;
+      state.pendingResetOtp = null; saveState();
+      document.getElementById("authStatusMsg").style.color = "var(--success)"; document.getElementById("authStatusMsg").textContent = "Password updated! You can now log in.";
     }
 
     function logoutUser() { state.user = null; saveState(); applyLanguage(); renderAccountMenu(); }
 
-    function sendResetCode() { const target = document.getElementById("resetTarget").value.trim(), channel = document.getElementById("resetChannel").value; if (!target) return; const code = generateOtp(); state.pendingResetOtp = { target, channel, code }; document.getElementById("resetOtpHint").textContent = `Reset OTP sent via ${channel.toUpperCase()} [Code: ${code}]`; }
-    function handlePasswordReset(e) {
-      e.preventDefault();
-      const target = document.getElementById("resetTarget").value.trim(), code = document.getElementById("resetOtpCode").value.trim(), newPass = document.getElementById("resetNewPassword").value;
-      if (!state.pendingResetOtp || state.pendingResetOtp.target !== target || state.pendingResetOtp.code !== code) { document.getElementById("authStatusMsg").style.color = "#ef4444"; document.getElementById("authStatusMsg").textContent = "Invalid reset OTP."; return; }
-      const user = state.users.find(u => u.phone === target || u.email === target);
-      if (user) user.password = newPass; else state.users.push({ id: "u_" + Date.now(), displayName: "VYBORA Member", username: "vybora_member", phone: target, email: target, password: newPass, avatar: "🔥", lastNameChange: 0, lastUsernameChange: 0 });
-      state.pendingResetOtp = null; saveState(); document.getElementById("authStatusMsg").style.color = "var(--success)"; document.getElementById("authStatusMsg").textContent = "Password updated!";
+    function renderRecords() {
+      document.getElementById("recordsList").innerHTML = state.posts.map(p => `
+        <div class="card-box" style="margin-bottom:0;">
+          <div style="display:flex; justify-content:space-between; align-items:center;"><strong>${p.title}</strong><span style="font-size:0.7rem; color:var(--accent);">${p.status} • ${p.visibility}</span></div>
+          <div style="font-size:0.74rem; color:var(--muted); margin:4px 0;">${p.caption}</div>
+          <div style="font-size:0.68rem; color:#71717a;">Sound: ${p.sound || "Default"} • ${p.editRecipe || "Standard"} • Likes: ${p.likes}</div>
+        </div>
+      `).join("");
     }
 
-    function renderRecords() { document.getElementById("recordsList").innerHTML = state.posts.map(p => `<div class="card-box" style="margin-bottom:0;"><div style="display:flex; justify-content:space-between; margin-bottom:4px;"><strong>${p.title}</strong><span style="color:var(--accent); font-size:0.7rem;">${p.status.toUpperCase()}</span></div><div style="font-size:0.72rem; color:var(--muted);">Creator: ${p.creator} • Sound: ${p.sound || "Default"} • ${p.editRecipe || "Standard"}</div></div>`).join(""); }
-    function renderComments() { document.getElementById("commentsList").innerHTML = state.comments.map(c => `<div class="card-box" style="margin-bottom:0;"><strong style="color:var(--accent);">${c.user}:</strong> ${c.text}</div>`).join(""); }
-    function handleAddComment(e) { e.preventDefault(); guardAction(() => { const inp = document.getElementById("commentInput"); state.comments.push({ user: currentHandle(), text: inp.value.trim() }); inp.value = ""; saveState(); renderComments(); renderFeed(); }); }
+    function renderComments() {
+      document.getElementById("commentsList").innerHTML = state.comments.map(c => `
+        <div style="background:var(--surface-2); padding:8px 10px; border-radius:8px; font-size:0.8rem;"><strong style="color:var(--accent);">${c.user}:</strong> ${c.text}</div>
+      `).join("");
+    }
+
+    function handleAddComment(e) {
+      e.preventDefault();
+      guardAction(() => {
+        if (state.standing === "warning") alert("Reminder: Your account has an active rule warning. Keep comments respectful.");
+        const inp = document.getElementById("commentInput");
+        state.comments.push({ user: currentHandle(), text: inp.value.trim() });
+        inp.value = ""; saveState(); renderComments(); renderFeed();
+      });
+    }
 
     applyLanguage();
+    renderAccountMenu();
   </script>
 </body>
 </html>
