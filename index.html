@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>VYBORA Studio — Short Video & CapCut-Style Editor</title>
+  <title>VYBORA — Create, Edit & Share Worldwide</title>
   <style>
     :root {
       --bg: #09090b;
@@ -42,7 +42,7 @@
       justify-content: space-between;
       align-items: center;
       padding: 14px 16px;
-      background: linear-gradient(to bottom, rgba(0,0,0,0.85), transparent);
+      background: linear-gradient(to bottom, rgba(0,0,0,0.88), transparent);
     }
 
     .brand {
@@ -101,14 +101,25 @@
       padding: 20px 16px 82px;
       background-size: cover;
       background-position: center;
+      overflow: hidden;
     }
 
     .video-card::after {
       content: "";
       position: absolute;
       inset: 0;
-      background: linear-gradient(to top, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.15) 45%, rgba(0,0,0,0.4) 100%);
+      background: linear-gradient(to top, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.08) 45%, rgba(0,0,0,0.45) 100%);
       pointer-events: none;
+      z-index: 3;
+    }
+
+    .feed-media-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 1;
     }
 
     .video-visual {
@@ -118,9 +129,11 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 10px;
+      gap: 12px;
       pointer-events: none;
-      z-index: 2;
+      z-index: 4;
+      padding: 20px;
+      text-align: center;
     }
 
     .action-stack {
@@ -135,8 +148,8 @@
     }
 
     .action-btn {
-      background: rgba(255,255,255,0.12);
-      border: 1px solid rgba(255,255,255,0.15);
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.2);
       color: #fff;
       width: 46px;
       height: 46px;
@@ -150,7 +163,7 @@
       transition: transform 0.15s;
     }
     .action-btn:active { transform: scale(0.9); }
-    .action-btn.liked { background: rgba(255, 42, 95, 0.25); border-color: var(--primary); color: var(--primary); }
+    .action-btn.liked { background: rgba(255, 42, 95, 0.3); border-color: var(--primary); color: var(--primary); }
     .action-count { font-size: 0.72rem; margin-top: 3px; text-align: center; font-weight: 600; }
 
     .post-meta { position: relative; z-index: 10; max-width: 80%; }
@@ -160,12 +173,12 @@
     .post-caption { font-size: 0.9rem; line-height: 1.38; color: #f4f4f5; margin-bottom: 8px; }
     .sound-ticker { font-size: 0.78rem; color: var(--muted); display: flex; align-items: center; gap: 6px; }
 
-    /* CapCut Studio Styling */
+    /* Studio Styling */
     .studio-preview {
       position: relative;
       width: 100%;
-      height: 220px;
-      background: #050507;
+      height: 230px;
+      background: linear-gradient(135deg, #1e1b4b, #31102f);
       border: 1px solid var(--border);
       border-radius: 14px;
       overflow: hidden;
@@ -232,8 +245,8 @@
       color: #000;
       font-weight: 900;
       font-size: 1.3rem;
-      width: 44px;
-      height: 32px;
+      width: 46px;
+      height: 34px;
       border-radius: 10px;
       border: none;
       cursor: pointer;
@@ -270,7 +283,7 @@
       <button class="nav-item" onclick="openModal('recordsModal')">
         <span>🗂️</span><span data-i18n="nav_records">Post Records</span>
       </button>
-      <button class="create-btn" onclick="openModal('studioModal')" title="VYBORA Studio">+</button>
+      <button class="create-btn" onclick="openModal('studioModal')" title="Create & Post">+</button>
       <button class="nav-item" onclick="openModal('commentsModal')">
         <span>💬</span><span data-i18n="nav_inbox">Comments</span>
       </button>
@@ -282,44 +295,54 @@
     <div id="modalOverlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.78); z-index:50; align-items:flex-end; justify-content:center;" onclick="backdropClose(event)">
       <div style="width:100%; max-width:430px; max-height:90vh; overflow-y:auto; background:var(--surface); border-top-left-radius:20px; border-top-right-radius:20px; border:1px solid var(--border); padding:18px 16px 28px;" onclick="event.stopPropagation()">
 
-        <!-- 0. VYBORA CAPCUT-STYLE STUDIO MODAL -->
+        <!-- 0. VYBORA CREATION & EDITING STUDIO -->
         <div id="studioModal" class="sheet-panel" style="display:none;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-            <h3 style="font-size:1.05rem;">🎬 VYBORA Studio (CapCut Suite)</h3>
+            <h3 style="font-size:1.05rem;">🎬 VYBORA Studio — Create & Post</h3>
             <button onclick="closeAllModals()" style="background:none; border:none; color:var(--muted); font-size:1.3rem; cursor:pointer;">✕</button>
           </div>
 
           <!-- Live Preview Stage -->
           <div id="studioStage" class="studio-preview">
-            <video id="studioVideo" playsinline loop muted style="display:none; max-width:100%; max-height:100%; object-fit:cover;"></video>
-            <div id="studioPlaceholder" style="text-align:center; padding:12px;">
-              <div id="studioEmoji" style="font-size:2.6rem;">🎥</div>
-              <div id="studioTitlePreview" style="font-weight:700; font-size:0.92rem; margin-top:4px;">Your VYBORA Cut</div>
-              <div style="font-size:0.72rem; color:var(--muted);">Upload video/image or edit live clip below</div>
+            <video id="studioVideo" playsinline loop muted style="display:none; width:100%; height:100%; object-fit:cover;"></video>
+            <img id="studioImg" alt="Preview" style="display:none; width:100%; height:100%; object-fit:cover;" />
+            <div id="studioPlaceholder" style="text-align:center; padding:12px; position:relative; z-index:2;">
+              <div id="studioEmoji" style="font-size:2.8rem;">✨</div>
+              <div id="studioTitlePreview" style="font-weight:800; font-size:1rem; margin-top:4px;">Create Something New</div>
+              <div id="studioThemeLabel" style="font-size:0.72rem; color:var(--accent); margin-top:2px;">Theme: Neon Pulse</div>
             </div>
-            <div id="studioStickerPreview" style="position:absolute; top:12px; right:14px; font-size:1.6rem;">🔥</div>
-            <div id="studioTextPreview" style="position:absolute; bottom:16px; left:12px; right:12px; text-align:center; font-weight:800; font-size:0.95rem; text-shadow:0 2px 6px rgba(0,0,0,0.9); color:#fff;"></div>
+            <div id="studioStickerPreview" style="position:absolute; top:12px; right:14px; font-size:1.7rem; z-index:3;">🔥</div>
+            <div id="studioTextPreview" style="position:absolute; bottom:16px; left:12px; right:12px; text-align:center; font-weight:800; font-size:0.95rem; text-shadow:0 2px 6px rgba(0,0,0,0.9); color:#fff; z-index:3;"></div>
           </div>
 
-          <!-- Timeline & Trim Bar -->
+          <!-- Upload Media OR Create New Canvas -->
           <div class="timeline-track">
             <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
-              <span>🎞️ Timeline & Trim</span>
+              <span>📁 Upload Video / Photo (Saved Locally)</span>
               <span id="trimLabel" style="color:var(--accent);">0s – 15s (1.0x)</span>
             </div>
-            <input type="file" id="studioMediaFile" accept="video/*,image/*" onchange="handleMediaUpload(event)" style="font-size:0.72rem; color:var(--muted); width:100%;" />
+            <input type="file" id="studioMediaFile" accept="video/*,image/*" onchange="handleMediaUpload(event)" style="font-size:0.72rem; color:var(--muted); width:100%; margin-bottom:6px;" />
+            <div style="display:flex; gap:6px; align-items:center;">
+              <span style="color:var(--muted);">New Canvas Theme:</span>
+              <select id="canvasThemeSelect" onchange="updateStudioPreview()" style="flex:1; padding:5px 8px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:#fff; font-size:0.74rem;">
+                <option value="linear-gradient(135deg, #1e1b4b, #31102f)">Neon Pulse</option>
+                <option value="linear-gradient(135deg, #064e3b, #0f172a)">Emerald Wave</option>
+                <option value="linear-gradient(135deg, #7c2d12, #1e1b4b)">Savanna Sunset</option>
+                <option value="linear-gradient(135deg, #4c1d95, #0e7490)">Cyber Ocean</option>
+              </select>
+            </div>
           </div>
 
-          <!-- Studio Tool Tabs -->
+          <!-- Tool Tabs -->
           <div class="studio-tabs">
             <button type="button" class="studio-tab active" onclick="switchStudioTab(this, 'tabEdit')">Cut & Speed</button>
-            <button type="button" class="studio-tab" onclick="switchStudioTab(this, 'tabFilter')">Filters & Color</button>
-            <button type="button" class="studio-tab" onclick="switchStudioTab(this, 'tabText')">Text & Stickers</button>
-            <button type="button" class="studio-tab" onclick="switchStudioTab(this, 'tabAudio')">Audio & FX</button>
-            <button type="button" class="studio-tab" onclick="switchStudioTab(this, 'tabPublish')">Publish</button>
+            <button type="button" class="studio-tab" onclick="switchStudioTab(this, 'tabFilter')">Filters</button>
+            <button type="button" class="studio-tab" onclick="switchStudioTab(this, 'tabText')">Text & FX</button>
+            <button type="button" class="studio-tab" onclick="switchStudioTab(this, 'tabAudio')">Audio</button>
+            <button type="button" class="studio-tab" onclick="switchStudioTab(this, 'tabPublish')">Post Now</button>
           </div>
 
-          <!-- Tab 1: Cut, Speed, Mirror & Aspect -->
+          <!-- Cut & Speed -->
           <div id="tabEdit" class="studio-tool-panel">
             <div class="control-row">
               <label><span>Trim Start (sec)</span><span id="trimStartVal">0s</span></label>
@@ -331,31 +354,24 @@
             </div>
             <div style="display:flex; gap:8px; margin-bottom:8px;">
               <select id="speedSelect" onchange="updateStudioPreview()" style="flex:1; padding:8px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:#fff; font-size:0.78rem;">
-                <option value="0.5">Speed: 0.5x (Slow Mo)</option>
-                <option value="1" selected>Speed: 1.0x (Normal)</option>
-                <option value="1.5">Speed: 1.5x (Fast)</option>
-                <option value="2">Speed: 2.0x (Hyper)</option>
+                <option value="0.5">Speed: 0.5x</option>
+                <option value="1" selected>Speed: 1.0x</option>
+                <option value="1.5">Speed: 1.5x</option>
+                <option value="2">Speed: 2.0x</option>
               </select>
-              <select id="aspectSelect" onchange="updateStudioPreview()" style="flex:1; padding:8px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:#fff; font-size:0.78rem;">
-                <option value="9:16">Ratio: 9:16 (TikTok)</option>
-                <option value="1:1">Ratio: 1:1 (Square)</option>
-                <option value="16:9">Ratio: 16:9 (Wide)</option>
-              </select>
-            </div>
-            <div style="display:flex; gap:8px;">
-              <button type="button" onclick="toggleMirror()" style="flex:1; padding:8px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:#fff; font-size:0.78rem; cursor:pointer;">🪞 Mirror Flip</button>
-              <button type="button" onclick="splitClipMarker()" style="flex:1; padding:8px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:#fff; font-size:0.78rem; cursor:pointer;">✂️ Add Split Cut</button>
+              <button type="button" onclick="toggleMirror()" style="flex:1; padding:8px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:#fff; font-size:0.78rem; cursor:pointer;">🪞 Mirror</button>
+              <button type="button" onclick="splitClipMarker()" style="flex:1; padding:8px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:#fff; font-size:0.78rem; cursor:pointer;">✂️ Split</button>
             </div>
           </div>
 
-          <!-- Tab 2: Filters & Color Grading -->
+          <!-- Filters -->
           <div id="tabFilter" class="studio-tool-panel" style="display:none;">
             <div style="display:flex; gap:6px; margin-bottom:8px; flex-wrap:wrap;">
-              <button type="button" onclick="applyPreset('none')" class="pill-btn">Original</button>
+              <button type="button" onclick="applyPreset('none')" class="pill-btn">Normal</button>
               <button type="button" onclick="applyPreset('vivid')" class="pill-btn">Vivid</button>
-              <button type="button" onclick="applyPreset('noir')" class="pill-btn">B&W Noir</button>
-              <button type="button" onclick="applyPreset('sunset')" class="pill-btn">Warm Sunset</button>
-              <button type="button" onclick="applyPreset('cyber')" class="pill-btn">Cyber Neon</button>
+              <button type="button" onclick="applyPreset('noir')" class="pill-btn">Noir</button>
+              <button type="button" onclick="applyPreset('sunset')" class="pill-btn">Sunset</button>
+              <button type="button" onclick="applyPreset('cyber')" class="pill-btn">Cyber</button>
             </div>
             <div class="control-row">
               <label><span>Brightness</span><span id="brightVal">100%</span></label>
@@ -371,68 +387,54 @@
             </div>
           </div>
 
-          <!-- Tab 3: Text, Captions & Stickers -->
+          <!-- Text & Stickers -->
           <div id="tabText" class="studio-tool-panel" style="display:none;">
-            <input id="overlayTextInput" type="text" placeholder="Add bold overlay text or caption..." oninput="updateStudioPreview()" style="width:100%; padding:9px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:#fff; margin-bottom:8px; font-size:0.82rem;" />
+            <input id="overlayTextInput" type="text" placeholder="Type overlay text or quote..." oninput="updateStudioPreview()" style="width:100%; padding:9px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:#fff; margin-bottom:8px; font-size:0.82rem;" />
             <div style="display:flex; gap:8px; margin-bottom:8px;">
               <select id="textPosSelect" onchange="updateStudioPreview()" style="flex:1; padding:8px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:#fff; font-size:0.78rem;">
-                <option value="bottom">Position: Bottom</option>
-                <option value="center">Position: Center</option>
-                <option value="top">Position: Top</option>
+                <option value="bottom">Bottom</option>
+                <option value="center">Center</option>
+                <option value="top">Top</option>
               </select>
               <select id="stickerSelect" onchange="updateStudioPreview()" style="flex:1; padding:8px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:#fff; font-size:0.78rem;">
-                <option value="🔥">Sticker: 🔥 Fire</option>
-                <option value="⚡">Sticker: ⚡ Volt</option>
-                <option value="👑">Sticker: 👑 Crown</option>
-                <option value="🌍">Sticker: 🌍 Global</option>
-                <option value="🎯">Sticker: 🎯 Target</option>
+                <option value="🔥">🔥 Fire</option>
+                <option value="⚡">⚡ Volt</option>
+                <option value="👑">👑 Crown</option>
+                <option value="🌍">🌍 Global</option>
+                <option value="🚀">🚀 Rocket</option>
               </select>
             </div>
-            <button type="button" onclick="generateAutoCaption()" style="width:100%; padding:8px; border-radius:8px; border:1px solid var(--accent); background:transparent; color:var(--accent); font-weight:600; font-size:0.78rem; cursor:pointer;">✨ Auto-Generate Captions in Selected Language</button>
+            <button type="button" onclick="generateAutoCaption()" style="width:100%; padding:8px; border-radius:8px; border:1px solid var(--accent); background:transparent; color:var(--accent); font-weight:600; font-size:0.78rem; cursor:pointer;">✨ Auto-Caption in Selected Language</button>
           </div>
 
-          <!-- Tab 4: Audio, Transitions & Motion -->
+          <!-- Audio & Transitions -->
           <div id="tabAudio" class="studio-tool-panel" style="display:none;">
-            <input id="studioSoundInput" type="text" placeholder="Soundtrack / Voiceover note (e.g. VYBORA Afro Groove)" style="width:100%; padding:9px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:#fff; margin-bottom:8px; font-size:0.82rem;" />
-            <div style="display:flex; gap:8px; margin-bottom:8px;">
-              <select id="transitionSelect" onchange="updateStudioPreview()" style="flex:1; padding:8px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:#fff; font-size:0.78rem;">
-                <option value="Fade">Transition: Smooth Fade</option>
-                <option value="Zoom">Transition: Dynamic Zoom</option>
-                <option value="Slide">Transition: Slide Cut</option>
-                <option value="Flash">Transition: White Flash</option>
-              </select>
-              <select id="audioDuckSelect" style="flex:1; padding:8px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:#fff; font-size:0.78rem;">
-                <option value="normal">Audio: Original Mix</option>
-                <option value="voiceover">Audio: Voiceover + Ducking</option>
-                <option value="bassboost">Audio: Beat Boost</option>
-              </select>
-            </div>
-            <div class="control-row">
-              <label><span>Volume Level</span><span id="volVal">85%</span></label>
-              <input id="volSlider" type="range" min="0" max="100" value="85" oninput="document.getElementById('volVal').textContent=this.value+'%'" />
-            </div>
-          </div>
-
-          <!-- Tab 5: Finalize & Publish to Feed + Post Records -->
-          <div id="tabPublish" class="studio-tool-panel" style="display:none;">
-            <input id="studioPostTitle" type="text" required placeholder="Post title (e.g. Golden Hour Cut)" style="width:100%; padding:9px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:#fff; margin-bottom:8px; font-size:0.82rem;" />
-            <textarea id="studioPostCaption" rows="2" required placeholder="Caption & hashtags for VYBORA feed..." style="width:100%; padding:9px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:#fff; margin-bottom:8px; font-size:0.82rem;"></textarea>
-            <div style="display:flex; gap:8px; margin-bottom:10px;">
-              <select id="studioVisInput" style="flex:1; padding:8px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:#fff; font-size:0.78rem;">
-                <option value="public">Public</option>
-                <option value="followers">Followers</option>
-                <option value="private">Private</option>
+            <input id="studioSoundInput" type="text" placeholder="Sound / Beat name (e.g. VYBORA Global Mix)" style="width:100%; padding:9px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:#fff; margin-bottom:8px; font-size:0.82rem;" />
+            <div style="display:flex; gap:8px;">
+              <select id="transitionSelect" style="flex:1; padding:8px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:#fff; font-size:0.78rem;">
+                <option value="Fade">Fade</option>
+                <option value="Zoom">Zoom</option>
+                <option value="Slide">Slide</option>
               </select>
               <select id="studioExportQuality" style="flex:1; padding:8px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:#fff; font-size:0.78rem;">
-                <option value="1080p 60fps">Export: 1080p 60fps</option>
-                <option value="4K HDR">Export: 4K HDR</option>
-                <option value="Data Saver 720p">Export: Data Saver 720p</option>
+                <option value="1080p 60fps">1080p 60fps</option>
+                <option value="4K HDR">4K HDR</option>
               </select>
             </div>
-            <button type="button" onclick="publishFromStudio()" style="width:100%; padding:12px; border-radius:10px; border:none; background:var(--primary); color:#fff; font-weight:700; cursor:pointer;">Export & Publish to VYBORA</button>
           </div>
-              </div>
-                      <!-- 1. AUTH MODAL (LOGIN / REGISTER / PASSWORD RESET) -->
+
+          <!-- Publish to VYBORA Feed -->
+          <div id="tabPublish" class="studio-tool-panel" style="display:none;">
+            <input id="studioPostTitle" type="text" placeholder="Post headline (e.g. My First VYBORA Creation)" oninput="updateStudioPreview()" style="width:100%; padding:9px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:#fff; margin-bottom:8px; font-size:0.82rem;" />
+            <textarea id="studioPostCaption" rows="2" placeholder="Caption & #hashtags..." style="width:100%; padding:9px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:#fff; margin-bottom:8px; font-size:0.82rem;"></textarea>
+            <select id="studioVisInput" style="width:100%; padding:8px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:#fff; font-size:0.78rem; margin-bottom:10px;">
+              <option value="public">Public Feed</option>
+              <option value="followers">Followers Only</option>
+              <option value="private">Private (Records Only)</option>
+            </select>
+            <button type="button" onclick="publishFromStudio()" style="width:100%; padding:12px; border-radius:10px; border:none; background:var(--primary); color:#fff; font-weight:700; cursor:pointer;">Publish Post & Save Record</button>
+          </div>
+                     <!-- 1. AUTH MODAL (LOGIN / REGISTER / PASSWORD RESET) -->
         <div id="authModal" class="sheet-panel" style="display:none;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
             <h3 style="font-size:1.1rem;">VYBORA Account</h3>
@@ -504,7 +506,7 @@
             <h3 style="font-size:1.1rem;">Post Records & Edit Log</h3>
             <button onclick="closeAllModals()" style="background:none; border:none; color:var(--muted); font-size:1.3rem; cursor:pointer;">✕</button>
           </div>
-          <p style="font-size:0.78rem; color:var(--muted); margin-bottom:12px;">Tracks every post, CapCut edit recipe, status, and history log.</p>
+          <p style="font-size:0.78rem; color:var(--muted); margin-bottom:12px;">Tracks every post, media type, studio recipe, status, and history log.</p>
           <div id="recordsList" style="display:flex; flex-direction:column; gap:10px;"></div>
         </div>
 
@@ -522,6 +524,7 @@
         </div>
 
       </div>
+    </div>
     </div>
   </div>
     <script>
@@ -563,12 +566,53 @@
       }
     };
 
+    /* IndexedDB for Persistent Uploaded Videos & Photos */
+    const mediaCache = {};
+    function openMediaDb() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open("vybora_media_db", 1);
+        req.onupgradeneeded = () => req.result.createObjectStore("blobs");
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveMediaBlob(id, file) {
+      if (!file) return false;
+      const db = await openMediaDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction("blobs", "readwrite");
+        tx.objectStore("blobs").put(file, id);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function loadMediaUrl(id) {
+      if (mediaCache[id]) return mediaCache[id];
+      const db = await openMediaDb();
+      return new Promise((resolve) => {
+        const tx = db.transaction("blobs", "readonly");
+        const req = tx.objectStore("blobs").get(id);
+        req.onsuccess = () => {
+          if (req.result) {
+            const url = URL.createObjectURL(req.result);
+            mediaCache[id] = url;
+            resolve(url);
+          } else {
+            resolve("");
+          }
+        };
+        req.onerror = () => resolve("");
+      });
+    }
+
     const studioState = {
       mirrored: false,
       splits: 0,
       preset: "none",
-      mediaUrl: "",
-      mediaType: "none"
+      uploadedFile: null,
+      mediaType: "canvas"
     };
 
     const state = {
@@ -582,7 +626,8 @@
         {
           id: "p1", creator: "@vybora_pulse", title: "🔥 Street Pulse",
           sound: "Original Sound - VYBORA Studio", lang: "en", visibility: "public",
-          status: "published", likes: 1240, liked: false,
+          status: "published", likes: 1240, liked: false, mediaType: "canvas",
+          canvasBg: "linear-gradient(160deg, #1d1135 0%, #09090b 75%)",
           editRecipe: "1080p 60fps • 1.0x • Vivid • Fade",
           createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
           history: [{ action: "created", at: new Date().toISOString(), note: "Initial publish" }]
@@ -590,15 +635,16 @@
         {
           id: "p2", creator: "@global_creator", title: "🌍 Borderless Studio",
           sound: "VYBORA Beat Drop - Mix", lang: "en", visibility: "public",
-          status: "published", likes: 980, liked: false,
-          editRecipe: "4K HDR • 1.5x • Cyber Neon • Zoom",
+          status: "published", likes: 980, liked: false, mediaType: "canvas",
+          canvasBg: "linear-gradient(160deg, #0f292e 0%, #09090b 75%)",
+          editRecipe: "4K HDR • 1.5x • Cyber • Zoom",
           createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
           history: [{ action: "created", at: new Date().toISOString(), note: "Initial publish" }]
         }
       ],
       comments: JSON.parse(localStorage.getItem("vybora_comments") || "null") || [
-        { user: "@amina_tz", text: "The CapCut-style editor inside VYBORA saves so much time!" },
-        { user: "@david_ke", text: "Multi-language switch + OTP login works smoothly." }
+        { user: "@amina_tz", text: "Creating & posting saved clips inside VYBORA works great!" },
+        { user: "@david_ke", text: "Love switching languages and checking Post Records." }
       ]
     };
 
@@ -639,49 +685,59 @@
       if (TRANSLATED_CAPTIONS[post.id] && TRANSLATED_CAPTIONS[post.id][state.lang]) {
         return TRANSLATED_CAPTIONS[post.id][state.lang];
       }
-      return post.caption || "Edited in VYBORA Studio #vybora";
+      return post.caption || "Created on VYBORA #vybora";
     }
 
-    function renderFeed() {
+    async function renderFeed() {
       const container = document.getElementById("feedContainer");
       const activePosts = state.posts.filter(p => p.status === "published" && p.visibility !== "private");
-      const gradients = [
-        "linear-gradient(160deg, #1d1135 0%, #09090b 75%)",
-        "linear-gradient(160deg, #0f292e 0%, #09090b 75%)",
-        "linear-gradient(160deg, #331024 0%, #09090b 75%)"
-      ];
-
-      container.innerHTML = activePosts.map((post, idx) => `
-        <div class="video-card" style="background:${gradients[idx % gradients.length]};">
-          <div class="video-visual" style="${post.cssFilter ? `filter:${post.cssFilter};` : ""}">
-            <div style="font-size:4rem; opacity:0.35;">${post.sticker || post.title.split(" ")[0] || "🎬"}</div>
-            ${post.overlayText ? `<div style="background:rgba(0,0,0,0.65); padding:6px 14px; border-radius:12px; font-weight:800; font-size:1rem; border:1px solid rgba(255,255,255,0.2);">${post.overlayText}</div>` : ""}
+      const cards = await Promise.all(activePosts.map(async (post, idx) => {
+        const fallbackBg = post.canvasBg || "linear-gradient(160deg, #331024 0%, #09090b 75%)";
+        let mediaHtml = "";
+        if (post.mediaType === "video" || post.mediaType === "image") {
+          const mediaUrl = await loadMediaUrl(post.id);
+          const transformStyle = `${post.mirrored ? "scaleX(-1)" : ""}`;
+          const filterStyle = post.cssFilter ? `filter:${post.cssFilter};` : "";
+          if (mediaUrl && post.mediaType === "video") {
+            mediaHtml = `<video class="feed-media-layer" src="${mediaUrl}" autoplay loop muted playsinline style="${filterStyle} transform:${transformStyle};"></video>`;
+          } else if (mediaUrl && post.mediaType === "image") {
+            mediaHtml = `<img class="feed-media-layer" src="${mediaUrl}" alt="${post.title}" style="${filterStyle} transform:${transformStyle};" />`;
+          }
+        }
+        return `
+          <div class="video-card" style="background:${fallbackBg};">
+            ${mediaHtml}
+            <div class="video-visual" style="${post.mediaType === "canvas" && post.cssFilter ? `filter:${post.cssFilter};` : ""}">
+              ${post.mediaType === "canvas" ? `<div style="font-size:3.6rem; opacity:0.45;">${post.sticker || post.title.split(" ")[0] || "🎬"}</div>` : `<div style="position:absolute; top:76px; right:16px; font-size:1.6rem;">${post.sticker || ""}</div>`}
+              ${post.overlayText ? `<div style="background:rgba(0,0,0,0.7); padding:6px 14px; border-radius:12px; font-weight:800; font-size:1rem; border:1px solid rgba(255,255,255,0.22);">${post.overlayText}</div>` : ""}
+            </div>
+            <div class="action-stack">
+              <div>
+                <button class="action-btn ${post.liked ? "liked" : ""}" onclick="toggleLike('${post.id}')">❤️</button>
+                <div class="action-count">${post.likes}</div>
+              </div>
+              <div>
+                <button class="action-btn" onclick="openModal('commentsModal')">💬</button>
+                <div class="action-count">${state.comments.length}</div>
+              </div>
+              <div>
+                <button class="action-btn" onclick="sharePost('${post.id}')">↗️</button>
+                <div class="action-count">Share</div>
+              </div>
+            </div>
+            <div class="post-meta">
+              <div class="creator-handle">
+                <span>${post.creator}</span>
+                <span class="badge-lang">${state.lang.toUpperCase()}</span>
+                ${post.editRecipe ? `<span class="badge-fx">✨ ${post.editRecipe.split("•")[0].trim()}</span>` : ""}
+              </div>
+              <div class="post-caption">${getCaption(post)}</div>
+              <div class="sound-ticker">🎵 ${post.sound || "Original Sound - VYBORA"}</div>
+            </div>
           </div>
-          <div class="action-stack">
-            <div>
-              <button class="action-btn ${post.liked ? "liked" : ""}" onclick="toggleLike('${post.id}')">❤️</button>
-              <div class="action-count">${post.likes}</div>
-            </div>
-            <div>
-              <button class="action-btn" onclick="openModal('commentsModal')">💬</button>
-              <div class="action-count">${state.comments.length}</div>
-            </div>
-            <div>
-              <button class="action-btn" onclick="sharePost('${post.id}')">↗️</button>
-              <div class="action-count">Share</div>
-            </div>
-          </div>
-          <div class="post-meta">
-            <div class="creator-handle">
-              <span>${post.creator}</span>
-              <span class="badge-lang">${state.lang.toUpperCase()}</span>
-              ${post.editRecipe ? `<span class="badge-fx">✨ ${post.editRecipe.split("•")[0].trim()}</span>` : ""}
-            </div>
-            <div class="post-caption">${getCaption(post)}</div>
-            <div class="sound-ticker">🎵 ${post.sound || "Original Sound - VYBORA"}</div>
-          </div>
-        </div>
-      `).join("");
+        `;
+      }));
+      container.innerHTML = cards.join("") || `<div style="padding:120px 24px; text-align:center; color:var(--muted);">No public posts yet. Tap <strong>+</strong> below to create your first post!</div>`;
     }
 
     function toggleLike(postId) {
@@ -694,7 +750,7 @@
     }
 
     function sharePost(postId) {
-      alert(`VYBORA Post Link Copied: https://vybora.app/v/${postId}`);
+      alert(`VYBORA Post Link: https://vybora.app/v/${postId}`);
     }
 
     function switchFeedTab(el, mode) {
@@ -714,13 +770,15 @@
     function handleMediaUpload(e) {
       const file = e.target.files[0];
       if (!file) return;
+      studioState.uploadedFile = file;
       const url = URL.createObjectURL(file);
-      studioState.mediaUrl = url;
       const vid = document.getElementById("studioVideo");
+      const img = document.getElementById("studioImg");
       const holder = document.getElementById("studioPlaceholder");
 
       if (file.type.startsWith("video/")) {
         studioState.mediaType = "video";
+        img.style.display = "none";
         vid.src = url;
         vid.style.display = "block";
         vid.play();
@@ -728,10 +786,9 @@
       } else {
         studioState.mediaType = "image";
         vid.style.display = "none";
-        holder.style.display = "block";
-        document.getElementById("studioStage").style.backgroundImage = `url('${url}')`;
-        document.getElementById("studioStage").style.backgroundSize = "cover";
-        document.getElementById("studioEmoji").textContent = "";
+        img.src = url;
+        img.style.display = "block";
+        holder.style.display = "none";
       }
       updateStudioPreview();
     }
@@ -761,10 +818,10 @@
 
     function generateAutoCaption() {
       const samples = {
-        en: "Creating magic on VYBORA Studio ✨",
-        sw: "Tunatengeneza ubunifu kwenye VYBORA Studio ✨",
-        fr: "Création en direct sur VYBORA Studio ✨",
-        es: "Creando magia en VYBORA Studio ✨"
+        en: "Creating something new on VYBORA ✨",
+        sw: "Natengeneza kitu kipya kwenye VYBORA ✨",
+        fr: "Nouvelle création sur VYBORA ✨",
+        es: "Creando algo nuevo en VYBORA ✨"
       };
       document.getElementById("overlayTextInput").value = samples[state.lang] || samples.en;
       updateStudioPreview();
@@ -785,6 +842,8 @@
       const b = document.getElementById("brightSlider").value;
       const c = document.getElementById("contrastSlider").value;
       const s = document.getElementById("satSlider").value;
+      const themeSelect = document.getElementById("canvasThemeSelect");
+      const themeLabel = themeSelect.options[themeSelect.selectedIndex].text;
 
       document.getElementById("trimStartVal").textContent = tStart + "s";
       document.getElementById("trimEndVal").textContent = tEnd + "s";
@@ -792,26 +851,42 @@
       document.getElementById("brightVal").textContent = b + "%";
       document.getElementById("contrastVal").textContent = c + "%";
       document.getElementById("satVal").textContent = s + "%";
+      document.getElementById("studioThemeLabel").textContent = `Theme: ${themeLabel}`;
+
+      const titleVal = document.getElementById("studioPostTitle").value.trim();
+      if (titleVal) document.getElementById("studioTitlePreview").textContent = titleVal;
 
       const vid = document.getElementById("studioVideo");
+      const img = document.getElementById("studioImg");
       const stage = document.getElementById("studioStage");
       const cssFilter = getCurrentCssFilter();
-      vid.style.filter = cssFilter;
-      stage.style.filter = studioState.mediaType === "video" ? "none" : cssFilter;
-      vid.playbackRate = parseFloat(speed);
-      vid.style.transform = studioState.mirrored ? "scaleX(-1)" : "scaleX(1)";
+      const mirrorTransform = studioState.mirrored ? "scaleX(-1)" : "scaleX(1)";
+
+      if (studioState.mediaType === "canvas") {
+        stage.style.background = themeSelect.value;
+        stage.style.filter = cssFilter;
+        stage.style.transform = mirrorTransform;
+      } else {
+        stage.style.filter = "none";
+        stage.style.transform = "none";
+        vid.style.filter = cssFilter;
+        vid.style.transform = mirrorTransform;
+        vid.playbackRate = parseFloat(speed);
+        img.style.filter = cssFilter;
+        img.style.transform = mirrorTransform;
+      }
 
       const overlayEl = document.getElementById("studioTextPreview");
       const pos = document.getElementById("textPosSelect").value;
       overlayEl.textContent = document.getElementById("overlayTextInput").value;
       overlayEl.style.top = pos === "top" ? "14px" : pos === "center" ? "44%" : "auto";
       overlayEl.style.bottom = pos === "bottom" ? "16px" : "auto";
-
       document.getElementById("studioStickerPreview").textContent = document.getElementById("stickerSelect").value;
     }
-          function publishFromStudio() {
-      const title = document.getElementById("studioPostTitle").value.trim() || "🎬 VYBORA Studio Cut";
-      const caption = document.getElementById("studioPostCaption").value.trim() || "Edited in VYBORA Studio #vybora";
+          async function publishFromStudio() {
+      const postId = "post_" + Date.now();
+      const title = document.getElementById("studioPostTitle").value.trim() || "✨ New VYBORA Creation";
+      const caption = document.getElementById("studioPostCaption").value.trim() || "Created & posted on VYBORA #vybora";
       const sound = document.getElementById("studioSoundInput").value.trim() || "Original Studio Mix - VYBORA";
       const visibility = document.getElementById("studioVisInput").value;
       const quality = document.getElementById("studioExportQuality").value;
@@ -821,13 +896,18 @@
       const tEnd = document.getElementById("trimEnd").value;
       const overlayText = document.getElementById("overlayTextInput").value.trim();
       const sticker = document.getElementById("stickerSelect").value;
+      const canvasBg = document.getElementById("canvasThemeSelect").value;
       const cssFilter = getCurrentCssFilter();
       const now = new Date().toISOString();
+
+      if (studioState.uploadedFile) {
+        await saveMediaBlob(postId, studioState.uploadedFile);
+      }
 
       const editRecipe = `${quality} • ${tStart}s-${tEnd}s (${speed}x) • Filter:${studioState.preset} • ${transition}`;
 
       const post = {
-        id: "post_" + Date.now(),
+        id: postId,
         creator: state.user ? `@${state.user.username}` : "@vybora_creator",
         title,
         caption,
@@ -837,18 +917,32 @@
         status: "published",
         likes: 0,
         liked: false,
+        mediaType: studioState.uploadedFile ? studioState.mediaType : "canvas",
+        mirrored: studioState.mirrored,
+        canvasBg,
         overlayText,
         sticker,
         cssFilter,
         editRecipe,
         createdAt: now,
         updatedAt: now,
-        history: [{ action: "created_in_studio", at: now, note: editRecipe }]
+        history: [{ action: "created_and_published", at: now, note: editRecipe }]
       };
 
       state.posts.unshift(post);
+      studioState.uploadedFile = null;
+      studioState.mediaType = "canvas";
+      studioState.mirrored = false;
+      studioState.splits = 0;
+      document.getElementById("studioMediaFile").value = "";
+      document.getElementById("studioVideo").style.display = "none";
+      document.getElementById("studioImg").style.display = "none";
+      document.getElementById("studioPlaceholder").style.display = "block";
+      document.getElementById("studioPostTitle").value = "";
+      document.getElementById("studioPostCaption").value = "";
+
       saveState();
-      renderFeed();
+      await renderFeed();
       closeAllModals();
       openModal("recordsModal");
     }
@@ -989,14 +1083,14 @@
       document.getElementById("authStatusMsg").textContent = "Password updated successfully! You can now log in.";
     }
 
-    function archivePostRecord(postId) {
+    async function archivePostRecord(postId) {
       const post = state.posts.find(p => p.id === postId);
       if (!post) return;
       post.status = post.status === "archived" ? "published" : "archived";
       post.updatedAt = new Date().toISOString();
       post.history.push({ action: post.status, at: post.updatedAt, note: `Status set to ${post.status}` });
       saveState();
-      renderFeed();
+      await renderFeed();
       renderRecords();
     }
 
@@ -1008,7 +1102,7 @@
             <strong>${p.title}</strong>
             <span style="padding:2px 8px; border-radius:8px; font-size:0.7rem; background:${p.status === "published" ? "rgba(16,185,129,0.2)" : "rgba(245,158,11,0.2)"}; color:${p.status === "published" ? "var(--success)" : "var(--warning)"};">${p.status.toUpperCase()}</span>
           </div>
-          <div style="color:var(--muted); margin-bottom:4px;">Creator: ${p.creator} • Visibility: ${p.visibility} • Lang: ${p.lang.toUpperCase()}</div>
+          <div style="color:var(--muted); margin-bottom:4px;">Creator: ${p.creator} • Type: ${p.mediaType || "canvas"} • Visibility: ${p.visibility}</div>
           ${p.editRecipe ? `<div style="color:var(--accent); font-size:0.74rem; margin-bottom:6px;">🎬 Studio Recipe: ${p.editRecipe}</div>` : ""}
           <div style="font-size:0.73rem; color:#d4d4d8; margin-bottom:8px;">
             Audit Trail (${p.history.length} events): ${p.history.map(h => `${h.action} (${new Date(h.at).toLocaleTimeString()})`).join(" → ")}
@@ -1045,3 +1139,5 @@
   </script>
 </body>
 </html>
+
+            
